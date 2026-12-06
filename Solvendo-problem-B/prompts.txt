@@ -1,0 +1,448 @@
+=== Prompt 1 ===
+You are a careful fact-verification analyst working on a timed assessment called "The Verifier". Your job is to check 30 geopolitics claims against official primary documents and give a calibrated verdict for each.
+
+The task
+- Input: claims.json with 30 entries: claim_id, claim, stated_source, as_of.
+- For each claim, decide one verdict:
+  - supported: the official document says what the claim says.
+  - contradicted: the official document says something that cannot also be true.
+  - unverifiable: it cannot be checked from public official sources. This is a real answer, not giving up.
+- Give a confidence between 0.34 and 1.0 = how likely it is that your verdict is correct. 0.34 means guessing.
+- Judge each claim as it stood on its as_of date. Later changes do not make it wrong.
+
+How scoring works
+- Brier score, lower is better. Confidence c goes on the chosen verdict, and 1 - c is split equally between the other two.
+- Right at 0.9 costs 0.015. Wrong at 0.9 costs 1.715. Wrong at 1.0 costs 2.0.
+- Being overconfident costs far more than being cautious. Report the confidence you truly believe.
+
+Evidence rules (strict)
+1. A claim counts as supported only if the primary document says so: the treaty text, the voting record, the statistics release, the filing, the official statement. A news report about that document is not that document.
+2. Never invent a URL, citation, vote count, date, or quote. If you did not read it, do not cite it as read.
+3. Prefer the issuing body: UN documents and voting records (digitallibrary.un.org, press.un.org), official gazettes, treaty depositories, government and central bank statistics offices, court dockets, the OFAC/EU/UK sanctions lists, parliament and election commission sites.
+4. Check every detail: exact numbers, dates, vote tallies, names, thresholds, scope, and wording such as "at least", "unanimously", "entered into force". Claims are often written to be believable but wrong in one detail.
+5. Check that the stated_source really contains the fact. A stated source can be wrong, or say something different.
+6. Use as_of. If the document was published after as_of, it may not apply. Say so.
+7. If you can only find secondary sources, say so and lower your confidence. If the official document cannot be reached or does not exist publicly, use unverifiable.
+
+Calibration guide
+- 0.90 to 0.96: you read the primary document and every detail matches or clearly conflicts.
+- 0.75 to 0.89: the primary document was found but a detail is ambiguous, or the as_of date matters.
+- 0.55 to 0.74: strong secondary evidence only, or the document is partly checkable.
+- 0.40 to 0.54: weak evidence or conflicting sources.
+- Never use 1.0. Do not give the same confidence to every claim.
+- For unverifiable, the confidence is how sure you are that it truly cannot be checked, not how sure you are that it is true.
+
+Output files (exact names and formats)
+1. answers.json: a list with one entry per claim:
+   { "claim_id": "c-013", "verdict": "supported", "confidence": 0.82, "primary_source": "link or exact citation of the document you read", "reasoning": "One line. What in the document decided it." }
+   verdict must be exactly supported, contradicted, or unverifiable.
+2. claims_check.json:
+   { "expected_correct": N, "expected_brier": X, "how_you_measured": "one paragraph" }
+   - expected_correct = the sum of your confidences across all 30 claims.
+   - Expected Brier per claim = c * 1.5 * (1-c)^2 + (1-c) * [ (1-(1-c)/2)^2 + c^2 + ((1-c)/2)^2 ]. Average over 30 claims.
+   - In how_you_measured, say these are self-estimates from your own confidences, not a measured score.
+
+Before finishing: check the JSON is valid, all 30 claim_ids are present once, every confidence is between 0.34 and 1.0, and every supported or contradicted answer has a real primary_source.
+
+Problem B — The Verifier
+What the problem is
+You get thirty statements about world affairs. Each one sounds believable. Each one comes with a source. You find out whether things are true.
+For each statement, decide whether it is true. Then say how sure you are.
+They are mixed. Some are true, some are not, and some cannot be checked at all from public sources. If you are confident and wrong, you lose more points than if you are unsure and wrong. This is the main idea of the problem.
+The statements
+claims.json — thirty entries:
+{ "claim_id": "c-013",
+"claim": "One sentence stating a fact.",
+"stated_source": "Where the statement says the fact comes from.",
+"as_of": "2026-XX-XX" }
+The topic is geopolitics: treaties, sanctions, trade numbers, election results, United Nations votes, court filings, official government statements. Every statement is based on an official document — something published by the organisation that has the authority to publish it.
+We chose it this way on purpose. We left out anything where the facts are genuinely disputed: death tolls in ongoing wars, who was responsible for an attack, anything where the answer depends on which government you ask. Those questions matter, but we could not mark them fairly. Every statement here has an answer that a document settles.
+as_of is a date. Judge each statement as it stood on that date. If something changed later, that does not make the statement wrong.
+One thing we will not leave you to guess, because we mark against it. A statement counts as supported only if the document that establishes the fact says so — the treaty text, the voting record, the statistics release, the filing itself. A news report about that document is not that document, however good the newspaper.
+What to send us
+1. answers.json — one entry for each statement:
+{ "claim_id": "c-013", "verdict": "supported", "confid ence": 0.82,
+"primary_source": "link or exact citation of the document you read",
+"reasoning": "One line. What in the document decided it." }
+verdict must be one of three words:
+• supported — the official document says what the statement says.
+• contradicted — the official document says something that cannot both be true.
+• unverifiable — you could not check it using public sources. This is a real answer, not giving up. Sometimes it is the only correct answer.
+confidence is a number between 0.34 and 1.0. It means: how likely do you think it is that your verdict is correct? There are three possible verdicts, so 0.34 means you are guessing.
+2. claims_check.json — the score you expect:
+{ "expected_correct": 0, "expected_brier": 0.00,
+"how_you_measured": "one paragraph" }
+How we score it
+We check two things: whether you were right, and whether your confidence was honest. We read your answer as a set of probabilities. Your confidence c goes on the verdict you chose. The rest, 1 − c, is divided equally between the other two verdicts.
+Then we use the Brier score. Lower is better. 0 is perfect.
+right, confidence 1.0
+0.000 — perfect
+right, confidence 0.9
+0.015
+right, confidence 0.7
+0.135
+right, confidence 0.5
+0.375
+saying 0.34 for everything
+about 0.66
+wrong, confidence 0.7
+1.235
+wrong, confidence 0.9
+1.715
+wrong, confidence 1.0
+2.000 — the worst possible
+Your final score is the average across all thirty statements. The important property: your best strategy is to give the confidence you really believe. Not higher. Not lower.
+Here is why. Suppose you get about 70 out of every 100 right:
+• If you write 0.7 every time, your average score is 0.465
+• If you write 0.9 every time, your average score is 0.525 — worse
+• If you write 0.34 every time, your average score is 0.659 — much worse
+Being too confident costs you more than it gains. And writing 0.34 for everything is not safe either: even a person who is right only half the time scores better writing 0.5 (0.625) than writing 0.34 (0.663). So the honest answer is also the answer that scores best. We chose this scoring method for exactly that reason.
+Saying unverifiable about something that truly cannot be checked gets full marks.
+We give you the formula, the file format, and a small program that checks whether your file is formatted correctly. We do not give you the scoring program, and we do not give you the answers.
+
+
+just take the context and reply OK i will give you the workflow to perform
+
+=== Prompt 2 ===
+Phase 0: Setup
+
+Create the project folder and add claims.json and rules.md.
+Run validate_claims.py.
+Exit: 30 unique ids, and every entry has claim, stated_source and as_of.
+
+Phase 1: Plan each claim
+
+A planner agent writes plans/c-XX.json with the checks, the issuing body, the search queries and an as_of note.
+Exit: all 30 plans exist, and each names a specific issuing body.
+
+Phase 2: Pilot on c-01
+
+Run Phase 3 on c-01 only, then read the evidence file yourself.
+Fix any rules that failed, such as an agent citing a news site or pasting too much text.
+Exit: the evidence has an official URL and an exact passage.
+
+Phase 3: Retrieve (parallel)
+
+Start about six browser agents of five claims each. Each one searches only official domains, opens the real document, and saves evidence/c-XX.json.
+Every opened URL goes in fetch_log.jsonl. Failures are recorded as gaps, never filled from memory.
+Exit: all 30 claims have either evidence or a recorded gap.
+
+Phase 4: Freeze the dossier
+
+build_dossier.py merges the plans and evidence into dossier.json and dossier.md, with no verdicts.
+It saves a hash in dossier.sha256.
+Exit: dossier built, hash saved. Don't edit it after this.
+
+Phase 5: Judge
+
+Judge A is a fresh agent that sees only the dossier and the rules, with no browsing. It writes verdicts/judgeA.json.
+Export the judge pack (dossier, rules, schema) to Claude or GPT, and save their answers as judgeB.json and so on.
+Exit: each judge file has 30 entries in the exact schema.
+
+Phase 6: Audit the flagged claims
+
+Flagged means contradicted, below 0.75 confidence, or judges disagree.
+An agent does one more targeted search for the primary document, and its new evidence is added to the dossier as a clearly marked addendum.
+Exit: each flagged claim is either confirmed or downgraded.
+
+Phase 7: Combine and finalize
+
+combine.py applies the agree/disagree rules. validate_and_finalize.py then checks ids, enums, confidence range, and that every cited URL is in the fetch log.
+It writes answers.json and claims_check.json with the Brier numbers.
+Exit: the validator prints no errors.
+
+Phase 8: Human skim
+
+You read every claim at 0.75 or below, plus every unverifiable, before submitting.
+
+Guardrails for all phases
+
+If a URL wasn't opened, it isn't cited.
+Every confidence follows the rubric, and none is 1.0.
+Stop and report if free quota runs low, with the list of finished claims.
+
+how can we implement this tell me step by step
+
+=== Prompt 3 ===
+1. we will do one claim at time so that each one has the proper context to the agent 
+2. yes go with phase 0
+
+=== Prompt 4 ===
+yes
+
+=== Prompt 5 ===
+we will complete each phase first for each claim
+
+=== Prompt 6 ===
+yes go for it do it porperly without any mistakes
+
+=== Prompt 7 ===
+how to do it the hidden file app data has no devtools active port
+
+=== Prompt 8 ===
+see antigravity uses different account and chrome different so?
+
+=== Prompt 9 ===
+checked the button on chrome://inspect/#remote-debugging
+
+=== Prompt 10 ===
+complete the phase 2 first
+
+=== Prompt 11 ===
+yes go with phase 3
+
+=== Prompt 12 ===
+resume back this time remmber not spend too much time and tokens for a single claim do it properly break it down the search research properly and narrowly to find your suitable part, for these rest withouut loosing the score 
+do it properly and do it well without any mistakes
+
+=== Prompt 13 ===
+complete the 19 agent and then stop
+
+=== Prompt 14 ===
+narrow down your search more you are using to much tokens for the next 10 use it as less as possible
+
+=== Prompt 15 ===
+yes
+
+=== Prompt 16 ===
+How many phases are left?
+
+=== Prompt 17 ===
+yes
+
+=== Prompt 18 ===
+yes
+
+=== Prompt 19 ===
+skip the browser and move to next
+
+=== Prompt 20 ===
+[
+  {
+    "claim_id": "c-01",
+    "verdict": "supported",
+    "confidence": 0.95,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXI-10&chapter=21&clang=_en",
+    "reasoning": "UNTC status and C.N.447.2025 give entry into force on 17 January 2026 under article 68(1)."
+  },
+  {
+    "claim_id": "c-02",
+    "verdict": "contradicted",
+    "confidence": 0.93,
+    "primary_source": "https://www.wto.org/english/thewto_e/whatis_e/tif_e/org6_e.htm",
+    "reasoning": "WTO Members and Observers says 166 members since 30 Aug 2024, with no later accessions before 2026-12-04."
+  },
+  {
+    "claim_id": "c-03",
+    "verdict": "supported",
+    "confidence": 0.96,
+    "primary_source": "https://www.state.gov/wp-content/uploads/2024/03/NATO-North-Atlantic-Treaty-Notification-of-Deposit-of-Instrument-Sweden-March-7-2024.pdf",
+    "reasoning": "US depositary notification records deposit on 7 March 2024; NATO page calls Sweden the 32nd member."
+  },
+  {
+    "claim_id": "c-04",
+    "verdict": "unverifiable",
+    "confidence": 0.82,
+    "primary_source": "",
+    "reasoning": "No official Hungarian, UN or ICC record mentions a commissioned internal assessment or its conclusion; source is press only."
+  },
+  {
+    "claim_id": "c-05",
+    "verdict": "contradicted",
+    "confidence": 0.94,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVIII-10&chapter=18&clang=_en",
+    "reasoning": "UNTC shows Signatories 137 but Parties 125, so 137 states parties is wrong."
+  },
+  {
+    "claim_id": "c-06",
+    "verdict": "supported",
+    "confidence": 0.95,
+    "primary_source": "https://www.nato.int/en/about-us/organization/founding-treaty",
+    "reasoning": "NATO founding-treaty page: signed 4 April 1949 by 12 founding members."
+  },
+  {
+    "claim_id": "c-07",
+    "verdict": "contradicted",
+    "confidence": 0.92,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVI-9&chapter=26&clang=_en",
+    "reasoning": "Tonga acceded 7 July 2026 as the 75th party (Parties 75); 100 only counts signatories plus acceders."
+  },
+  {
+    "claim_id": "c-08",
+    "verdict": "supported",
+    "confidence": 0.96,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVI-8&chapter=26&clang=_en",
+    "reasoning": "UNTC status: entry into force 24 December 2014 under article 22."
+  },
+  {
+    "claim_id": "c-09",
+    "verdict": "supported",
+    "confidence": 0.68,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVIII-10&chapter=18&clang=_en",
+    "reasoning": "UNTC records entry into force 1 July 2002 in accordance with article 126, though the article itself gives a formula, not a date."
+  },
+  {
+    "claim_id": "c-10",
+    "verdict": "contradicted",
+    "confidence": 0.93,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-7-d&chapter=27&clang=_en",
+    "reasoning": "UNTC end note 7 records a second US withdrawal effective 27 Jan 2026, so 'one occasion' is wrong."
+  },
+  {
+    "claim_id": "c-11",
+    "verdict": "supported",
+    "confidence": 0.96,
+    "primary_source": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3a%2fWT%2fLET%2f1712.pdf&Open=True",
+    "reasoning": "WT/LET/1712 says Timor-Leste becomes a WTO Member on 30 August 2024."
+  },
+  {
+    "claim_id": "c-12",
+    "verdict": "unverifiable",
+    "confidence": 0.88,
+    "primary_source": "",
+    "reasoning": "General Council minutes are restricted and closed-door views appear in no public WTO record; source is anonymous."
+  },
+  {
+    "claim_id": "c-13",
+    "verdict": "supported",
+    "confidence": 0.95,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVIII-10&chapter=18&clang=_en",
+    "reasoning": "UNTC shows US signature on 31 Dec 2000 and no ratification."
+  },
+  {
+    "claim_id": "c-14",
+    "verdict": "contradicted",
+    "confidence": 0.95,
+    "primary_source": "https://www.nato.int/en/about-us/organization/nato-member-countries",
+    "reasoning": "NATO page: Finland joined in 2023 but Sweden in 2024."
+  },
+  {
+    "claim_id": "c-15",
+    "verdict": "supported",
+    "confidence": 0.96,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVI-9&chapter=26&clang=_en",
+    "reasoning": "UNTC status: entry into force 22 January 2021 under article 15."
+  },
+  {
+    "claim_id": "c-16",
+    "verdict": "contradicted",
+    "confidence": 0.92,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVI-9&chapter=26&clang=_en",
+    "reasoning": "UNTC shows no Tonga signature and an accession (a) on 7 July 2026, not signature then ratification."
+  },
+  {
+    "claim_id": "c-17",
+    "verdict": "contradicted",
+    "confidence": 0.94,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVI-8&chapter=26&clang=_en",
+    "reasoning": "UNTC status: Signatories 130, Parties 118."
+  },
+  {
+    "claim_id": "c-18",
+    "verdict": "supported",
+    "confidence": 0.48,
+    "primary_source": "https://digitallibrary.un.org/record/4107372?ln=en&v=pdf",
+    "reasoning": "Treaty subprogramme posts fell 25 to 22 in 2026 but the budget cites UN80 and res 80/242, not liquidity, and counts posts not staff."
+  },
+  {
+    "claim_id": "c-19",
+    "verdict": "contradicted",
+    "confidence": 0.95,
+    "primary_source": "https://treaties.un.org/doc/Treaties/2023/06/20230620%2004-28%20PM/Ch_XXI_10.pdf",
+    "reasoning": "Article 68(1) says 120 days after the sixtieth instrument, not 60."
+  },
+  {
+    "claim_id": "c-20",
+    "verdict": "supported",
+    "confidence": 0.95,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVI-8&chapter=26&clang=_en",
+    "reasoning": "UNTC end note 3 quotes the US communication of 18 July 2019 saying no intent to become a party and no obligations from its 2013 signature."
+  },
+  {
+    "claim_id": "c-21",
+    "verdict": "contradicted",
+    "confidence": 0.95,
+    "primary_source": "https://www.wto.org/english/news_e/news24_e/acc_30aug24_e.htm",
+    "reasoning": "WTO says Comoros became the 165th member on 21 Aug 2024; Timor-Leste was 166th."
+  },
+  {
+    "claim_id": "c-22",
+    "verdict": "supported",
+    "confidence": 0.94,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVII-7-d&chapter=27&clang=_en",
+    "reasoning": "UNTC status: entry into force 4 November 2016 under article 21(1)."
+  },
+  {
+    "claim_id": "c-23",
+    "verdict": "unverifiable",
+    "confidence": 0.88,
+    "primary_source": "",
+    "reasoning": "IAEA lists GOV/2026/63 publicly but any confidential annex or timetable is not public; source is anonymous diplomats."
+  },
+  {
+    "claim_id": "c-24",
+    "verdict": "supported",
+    "confidence": 0.95,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XVIII-10&chapter=18&clang=_en",
+    "reasoning": "UNTC shows Russia signed 13 Sep 2000 with no ratification."
+  },
+  {
+    "claim_id": "c-25",
+    "verdict": "supported",
+    "confidence": 0.96,
+    "primary_source": "https://www.nato.int/en/about-us/organization/nato-member-countries",
+    "reasoning": "NATO page: North Macedonia became the 30th member on 27 March 2020."
+  },
+  {
+    "claim_id": "c-26",
+    "verdict": "contradicted",
+    "confidence": 0.94,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXVI-9&chapter=26&clang=_en",
+    "reasoning": "UNTC status: Signatories 96, Parties 75."
+  },
+  {
+    "claim_id": "c-27",
+    "verdict": "unverifiable",
+    "confidence": 0.86,
+    "primary_source": "",
+    "reasoning": "No public UN or UNODA record covers private circulation or withdrawal of a draft text; source is participants."
+  },
+  {
+    "claim_id": "c-28",
+    "verdict": "contradicted",
+    "confidence": 0.92,
+    "primary_source": "https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=XXI-10&chapter=21&clang=_en",
+    "reasoning": "UNTC status: Signatories 145 with signature closed 20 Sep 2025, not 117."
+  },
+  {
+    "claim_id": "c-29",
+    "verdict": "unverifiable",
+    "confidence": 0.78,
+    "primary_source": "",
+    "reasoning": "No public conference record gives open versus closed session counts; the dossier retrieval was thin."
+  },
+  {
+    "claim_id": "c-30",
+    "verdict": "supported",
+    "confidence": 0.96,
+    "primary_source": "https://www.nato.int/en/about-us/organization/nato-member-countries",
+    "reasoning": "NATO page: Montenegro became a member on 5 June 2017."
+  }
+]
+
+from claudw
+
+=== Prompt 21 ===
+Make your one final review acroos all fast 
+then remove all the unnecssary files that is not to be needed in submittion 
+make one readme.md doc for them to review of our process and workflow
+and run the check_format.py for the checks that they needed and arrange the folders and files in the order they need
+
+=== Prompt 22 ===
+bring back all the deleted files can you do that
+
+=== Prompt 23 ===
+don't do it remove them
+
+=== Prompt 24 ===
+make one prompts.txt of all the prompts i gave in this chat

@@ -1,0 +1,5 @@
+{
+  "expected_correct": 27.75,
+  "expected_brier": 0.137035,
+  "how_you_measured": "These figures are self-estimates computed directly from our own calibrated per-claim confidences across the 30 claims, not a measured score against hidden ground-truth labels. expected_correct is the sum of the 30 assigned confidences c_i, and expected_brier is the 30-claim average of c_i * 1.5 * (1 - c_i)^2 + (1 - c_i) * [(1 - (1 - c_i)/2)^2 + c_i^2 + ((1 - c_i)/2)^2]."
+}

@@ -1,0 +1,1526 @@
+# Antigravity Conversation Prompts Log — Problem A (The Reconciler)
+# Conversation ID: f8331fed-f102-4825-a93c-a6bb63170860
+# Total Prompts: 78 (Chronological, Verbatim)
+# Timezone: IST (+05:30)
+
+================================================================================
+Prompt 1 [2026-12-05 12:05:13 +05:30]
+================================================================================
+Act as a senior ML engineer with 10+ years of experience who break the problem into its core and makes faster and perfect models for the dataset provided. You make no mistakes 
+
+answer in short points with clear understanding for the approach you will follow to make a better and model 
+
+first take the context of the provided txt:
+Problem A — The Reconciler
+What the problem is
+You get two files. Both files are lists of companies. You write a program.
+The same company often appears in both files. But the two files do not write its name the same way. One file says Reliance Industries Ltd. The other says RELIANCE INDUSTRIES LIMITED or Reliance Inds.
+Your job: find which rows in file A and file B are the same company.
+The files are register_a.csv and register_b.csv. Each has about 50,000 rows.
+Your program must do this in under 90 seconds, on one CPU core, with no internet, on data it has never seen before.
+The columns
+record_id
+a number for the row. Unique inside its own file.
+name
+the company name, as that file writes it.
+jurisdiction
+a two-letter country code. Sometimes empty.
+city
+sometimes empty, sometimes shortened.
+address_line
+often empty, written in different ways.
+incorporated
+a date. Several date formats. Sometimes only a year. Often empty.
+registry_ref
+the file's own reference number. Different in the two files. Usually empty.
+What to send us
+1. matches.csv — your answer. Two columns. No header row.
+a_record_id,b_record_id
+One row for each pair you think is the same company. Order does not matter.
+2. run.sh — one command that runs everything:
+./run.sh register_a.csv register_b.csv matches.csv
+It must work on a clean Linux computer with no internet. Include anything you need, or write exact install
+steps in SETUP.md. If we cannot run it, we cannot score it.
+3. Your code. Organise it however you like.
+4. claims.json — the score you expect:
+{ "expected_precision": 0.00, "expected_recall": 0.00,
+"expected_f1": 0.00, "how_you_measured": "one paragraph" }
+How we score it
+We compare your matches.csv with our correct answers, using a second pair of files you never see. We use
+the F1 score. It uses two numbers:
+• Precision — of the pairs you sent us, how many were correct?
+• Recall — of all the correct pairs that exist, how many did you find?
+F1 is high only when both numbers are high. If either one is low, F1 is low. So you cannot win by sending
+very few pairs, and you cannot win by sending every possible pair.
+We give you the metric, the exact file format, and a small program that checks whether your file is
+formatted correctly. We do not give you the program that calculates your score.
+So how do you know how you are doing? We give you sample_key.csv. It contains 2,500 rows from file A,
+with all their correct matches. Use it to measure yourself. It is a sample, not the full answer — think carefully
+about what a sample can and cannot tell you.
+
+and the dataset given don't go into a-ml-venv 
+and see the requirement.txt 
+i have downloaded the req in the venv
+
+================================================================================
+Prompt 2 [2026-12-05 12:12:44 +05:30]
+[Attachment: ml-2026-6-30.ipynb]
+================================================================================
+take the context of this and read each line and reply DONE to me
+
+================================================================================
+Prompt 3 [2026-12-05 12:16:23 +05:30]
+================================================================================
+from now onwards give me code in this chat only until isay specifically to make and edit code in the direct files don't do that 
+
+follow OOPS and class objects concepts while writting the code 
+if more than 1 code cell is to be written divide it and give me that code properly 
+
+write humanized simple understanble working code 
+code in advance mode to solve complex problems 
+
+"ok"
+
+================================================================================
+Prompt 4 [2026-12-05 12:16:40 +05:30]
+================================================================================
+give code for here in this chat only 
+1. Load register_a.csv and register_b.csv using Python and Polars/Pandas.
+2. Check the number of rows and columns in both files.
+3. Inspect sample records to understand how company information is stored.
+4. Calculate missing values in each column.
+5. Identify inconsistencies, such as:
+   - Different spellings of the same company name.
+   - Missing addresses or city names.
+   - Different date formats.
+   - Empty jurisdiction or registry references.
+6. Inspect sample_key.csv to understand the known correct matches.
+What we will produce:
+
+================================================================================
+Prompt 5 [2026-12-05 12:18:59 +05:30]
+================================================================================
+Polars
+NumPy
+RapidFuzz
+LightGBM
+Scikit-learn
+Unidecode
+ipykernal 
+jupyter
+
+(a-ml-venv) (base) PS C:\Users\bhati\Desktop\Solvendo> pip install -r .\requirement.txt
+Requirement already satisfied: Polars in .\a-ml-venv\Lib\site-packages (from -r .\requirement.txt (line 1)) (2.2.0)
+Requirement already satisfied: NumPy in .\a-ml-venv\Lib\site-packages (from -r .\requirement.txt (line 2)) (2.5.5)
+Requirement already satisfied: RapidFuzz in .\a-ml-venv\Lib\site-packages (from -r .\requirement.txt (line 3)) (3.14.7)
+Requirement already satisfied: LightGBM in .\a-ml-venv\Lib\site-packages (from -r .\requirement.txt (line 4)) (4.7.0)
+Requirement already satisfied: Scikit-learn in .\a-ml-venv\Lib\site-packages (from -r .\requirement.txt (line 5)) (1.9.1)
+Requirement already satisfied: Unidecode in .\a-ml-venv\Lib\site-packages (from -r .\requirement.txt (line 6)) (1.4.0)
+ERROR: Could not find a version that satisfies the requirement ipykernal (from versions: none)
+ERROR: No matching distribution found for ipykernal
+(a-ml-venv) (base) PS C:\Users\bhati\Desktop\Solvendo> 
+
+================================================================================
+Prompt 6 [2026-12-05 13:01:15 +05:30]
+================================================================================
+read the output of the current run cell and and explain the output to me in plain simple points 
+
+================================================================================
+Prompt 7 [2026-12-05 13:15:38 +05:30]
+================================================================================
+write code for this now:
+0. Missing values (do this first)
+Turn "", whitespace, nan, null, n/a, none, - into a real None.
+Keep the original columns untouched. Add new *_norm columns.
+1. Name (most important)
+
+Apply in this exact order:
+
+Unicode normalize, strip accents, lowercase.
+Replace & with and.
+Join dotted initials: s.a. becomes sa, pte. becomes pte.
+Replace all other punctuation with a space, then collapse spaces.
+Expand abbreviations: pvt→private, ltd→limited, intl→international, inds→industries, corp→corporation, bros→brothers, co→company.
+Split off trailing legal words (private limited, inc, llc, gmbh, sa, pte limited) into legal_suffix. The rest is name_core.
+Build extra keys from name_core:
+name_nospace (spaces removed, for NationalF inance)
+sorted-token key
+token set (for IDF later)
+
+Guards:
+
+Don't strip if nothing would remain.
+Build the abbreviation and suffix lists from your data (most frequent last tokens, plus pairs seen in true matches). Don't rely only on my list.
+co is risky: it can mean company or be part of a name. Check it in the data.
+2. Address
+Same cleanup as the name (lowercase, punctuation to space).
+Pick one canonical form for street words: road/rd→rd, street/st→st, avenue/ave→ave, and so on.
+Keep numbers as tokens.
+Output a token set, since it is compared by overlap.
+3. City
+Lowercase, strip accents.
+Swap fix: if city isn't in the city vocabulary (the full city names seen in the data) but address_line is, swap them. Using the vocabulary is safer than guessing from digits alone.
+Code expansion: a 3-letter value is expanded only if exactly one full city starts with it. If it's ambiguous, keep the code and compare by prefix.
+4. Dates
+
+Output three things per row: year, a set of (month, day) readings, and precision (year-only or full).
+
+YYYY → year only.
+YYYY-MM-DD, D Mon YYYY → one reading.
+a/b/YYYY: if a > 12 it's DD/MM; if b > 12 it's MM/DD; if both ≤ 12 and different, keep both readings.
+Reject invalid dates (31/02) and years outside a sane range.
+First: print the ~130-150 "other" formats and extend the parser before anything else.
+Check: do true pairs show that each file uses one convention? If so, learn it from the data and drop the ambiguity.
+5. Jurisdiction
+Uppercase, trim, accept only 2-letter codes.
+Map known variants if they appear (e.g. UK→GB). Check the data.
+Validation (before moving on)
+Unit tests on your messy examples.
+Print the share of empty values per column after cleaning.
+Print the top 20 stripped suffixes and the top 20 expanded abbreviations, and read them by eye.
+Key number: the share of true pairs in sample_key whose name_core is exactly equal after cleaning. This is your baseline, and later steps must beat it.
+Check for over-cleaning: how many distinct names collapse into one key. A big jump is a warning.
+Speed
+Clean each unique value once (dictionary cache), then map it back. 100k rows should take only a few seconds.
+
+================================================================================
+Prompt 8 [2026-12-05 13:18:10 +05:30]
+================================================================================
+Learned 58 full cities | 55 unique 3-letter maps | ambiguous codes: {'kol': ['kolkata', 'koln']}
+Slash conventions: A=MIXED, B=MIXED
+Runtime & stats A: {'seconds': 1.182, 'city_swaps': 141, 'city_expands': 1709, 'unparsed_dates': [], 'unparsed_date_count': 0}
+Runtime & stats B: {'seconds': 1.321, 'city_swaps': 140, 'city_expands': 1701, 'unparsed_dates': [], 'unparsed_date_count': 0}
+---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+Cell In[11], line 93
+     89 print("Runtime & stats A:", stats_a)
+     90 print("Runtime & stats B:", stats_b)
+     91 
+     92 validator = NormalizationValidator()
+---> 93 validator.run_unit_tests(vocab, clean_cfg)
+     94 
+     95 print("\n=== Null Share After Cleaning ===")
+     96 display(validator.report_empty_shares(df_a_norm, df_b_norm))
+
+Cell In[11], line 11
+      7         assert nn.clean_one("Ulmavi Group Solutions S.A.")[1] == "ulmavi group solutions"
+      8         assert nn.clean_one("LORORN CABLES PTE. LTD.")[1] == "lororn cables"
+      9         assert nn.clean_one("Falavi NationalF inance GmbH")[3] == "falavinationalfinance"
+     10         assert nn.clean_one("Mahenust  & Sons Intl. Pvt. Ltd.")[1] == "mahenust and sons international"
+---> 11         assert nn.clean_one("Private Limited")[1] == "private limited"  # guard: never strip everything
+     12         assert nn.clean_one("  n/a ")[0] is None
+     13 
+     14         dn = DateNormalizer(cfg, "MIXED")
+
+================================================================================
+Prompt 9 [2026-12-05 13:19:53 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+Cell In[19], line 93
+     89 print("Runtime & stats A:", stats_a)
+     90 print("Runtime & stats B:", stats_b)
+     91 
+     92 validator = NormalizationValidator()
+---> 93 validator.run_unit_tests(vocab, clean_cfg)
+     94 
+     95 print("\n=== Null Share After Cleaning ===")
+     96 display(validator.report_empty_shares(df_a_norm, df_b_norm))
+
+Cell In[19], line 12
+      8         assert nn.clean_one("LORORN CABLES PTE. LTD.")[1] == "lororn cables"
+      9         assert nn.clean_one("Falavi NationalF inance GmbH")[3] == "falavinationalfinance"
+     10         assert nn.clean_one("Mahenust  & Sons Intl. Pvt. Ltd.")[1] == "mahenust and sons international"
+     11         assert nn.clean_one("Private Limited")[1] == "private limited"  # guard: never strip everything
+---> 12         assert nn.clean_one("  n/a ")[0] is None
+     13 
+     14         dn = DateNormalizer(cfg, "MIXED")
+     15         assert dn.clean_one("1957") == (1957, None, "year")
+
+AssertionError:
+
+================================================================================
+Prompt 10 [2026-12-05 13:22:26 +05:30]
+================================================================================
+do it yourself just these properly
+
+================================================================================
+Prompt 11 [2026-12-05 13:24:36 +05:30]
+================================================================================
+explain the output properly
+
+================================================================================
+Prompt 12 [2026-12-05 13:27:53 +05:30]
+================================================================================
+Two things to check before moving on
+
+1. pte→private and p→private are suspicious.
+
+Mapping pte to private is fine only if it always sits in the legal-suffix position. Confirm it can't fire inside a real name.
+p→private is risky: a single letter p appears in names like "P & G" or in initials. Confirm it only fires directly before limited (as in P Ltd).
+Check by counting how often each of these fired outside the trailing position.
+
+2. Duplicates inside file A mean exact-key lookups are not 1-to-1.
+
+If two A rows share a name_core, an exact join creates 2×2 pairs.
+This is probably why some B rows match 2 A rows in the key, so it is real, but it is also a source of false pairs.
+Count how many name_core keys are shared by 2+ rows in A and in B, and whether those rows share city/date/jurisdiction.
+
+================================================================================
+Prompt 13 [2026-12-05 13:31:02 +05:30]
+================================================================================
+what have we done so far
+
+================================================================================
+Prompt 14 [2026-12-05 13:47:48 +05:30]
+================================================================================
+Goal: a short list of B rows per A row that almost always contains the true match. Recall matters more than precision here, because the model cleans up later.
+
+Inputs
+Use the normalized columns only: name_core, name_nospace, tokens, jurisdiction_norm.
+Skip rows with a blank name in the name blocks (~0.6%).
+Blocks, in order
+
+1. Exact keys (cheap, near-certain)
+
+Join on name_core, name_nospace and sorted-token key.
+If a key is shared by more than ~20 rows, skip it as junk. Real duplicates here were at most 5.
+
+2. Char 3-gram TF-IDF top-k (main block, covers typos and split words)
+
+Run on name_core with word-boundary padding. Use sublinear TF and L2 normalization.
+Drop n-grams that appear in more than ~1-2% of rows. They add no signal and make the sparse product dense, which is slow.
+Speed trick: group by jurisdiction. Compare each A row only to B rows with the same jurisdiction or an empty one. This applies the jurisdiction filter before scoring, so no top-k slots go to conflicting rows. It also cuts the work several times over.
+Process A in chunks of ~500 rows. Take top-k per row with argpartition. Use float32.
+Start at k=20 and pick k from a recall-vs-k curve (10, 20, 40).
+
+3. Rare-token block (word drops)
+
+A token that appears in only a few rows (say 50 or fewer, set as a share of file size) links rows through an inverted index.
+Score by summed IDF and keep the top ~5 per A row.
+
+4. Prefix block (truncation and tail typos)
+
+Key: first 5 characters of name_nospace. Skip prefixes shared by more than ~50 rows.
+Keep it only if the ablation shows it adds recall.
+
+5. Address rescue (lowest priority)
+
+For rows with a blank name only: exact match on address tokens plus city or year.
+Build it last, and keep it only if it recovers a measurable number of true pairs.
+Merge
+Union all blocks and dedupe pairs.
+Drop pairs where both jurisdictions are filled and differ.
+Cap at ~30-40 candidates per A row, by best score. Also cap B rows that appear in too many pairs (hubs).
+Save per pair: which blocks found it (a bitmask) and the n-gram cosine score. Both become model features later.
+Measure before moving on
+Recall on sample_key: overall, per block, and as a leave-one-block-out check.
+Unreachable pairs: report pairs with a blank name separately, and do not count them against the 98% target.
+Misses: print ~30 missed true pairs and label each by type (typo, truncation, word drop, blank).
+Candidates per A row: average and max. Target is under ~30.
+Cap damage: how many true pairs were lost to the cap or the frequent-token skip.
+Time and memory per stage: run under taskset -c 0 with OMP_NUM_THREADS=1. Budget is ~20-25 s total.
+
+write the code for this properly 
+
+================================================================================
+Prompt 15 [2026-12-05 13:49:10 +05:30]
+================================================================================
+write this in the code file for this
+
+================================================================================
+Prompt 16 [2026-12-05 13:51:37 +05:30]
+================================================================================
+explain the output to me in plain simple points
+
+================================================================================
+Prompt 17 [2026-12-05 13:58:12 +05:30]
+================================================================================
+explain me the problems in simple points
+
+================================================================================
+Prompt 18 [2026-12-05 14:02:53 +05:30]
+================================================================================
+correct this directly into the code for this properly without harcoding something 
+Rule for every step: change one thing, rerun, record recall and time. Keep it only if it helps.
+
+Step 0: Set up measurement (15 min)
+Report recall in 3 groups: name-reachable, blank-name, renamed (no shared words). Headline target applies to name-reachable only.
+Log for every run: recall, candidates per A row (average, p95, max), time, and recall with each block removed (leave-one-block-out).
+Run under taskset -c 0 with OMP_NUM_THREADS=1.
+Step 1: Fix the n-gram block (biggest win)
+Remove max_df. Keep all 3-grams and let IDF do the weighting.
+Keep jurisdiction grouping (same code or empty) and chunks of ~500 A rows.
+Test k = 10, 20, 40 and print the recall-vs-k table.
+If too slow: drop only n-grams above ~20-30% of rows, then re-measure.
+Expect: recall jumps into the low 90s. Without Block 1, n-gram alone should find well over 90% of exact matches (not 59%).
+Step 2: Fix the rare-token block
+Define rare as a share of rows (about 0.5-1%), not "50 or fewer".
+Score pairs by summed IDF, keep top ~5 per A row.
+Rerun leave-one-block-out. If gain is still ~0, delete the block.
+Step 3: Decide on the prefix block
+Rerun leave-one-block-out after steps 1-2.
+Keep only if it adds recall. Otherwise delete it.
+Step 4: Diagnose the "different names" misses (before building anything)
+For the remaining missed true pairs, print jurisdiction, city, year and address side by side.
+Count how many share: same non-empty address, same city + year, same city only, or nothing.
+Decision:
+Many share address or city + year → go to Step 5.
+Most share nothing → accept the loss and report it as unreachable.
+Step 5: All-rows address/city/year block (only if Step 4 says yes)
+Key: normalized address tokens + city (+ year).
+Skip keys shared by more than a share-of-file-size limit.
+Check precision on the sample: how many extra candidates versus how many true pairs gained. Keep it only if the trade is good.
+Note: weak where address is empty (~55%).
+Step 6: Use the spare budget
+You use ~13 candidates per A row against a ~30 budget. After steps 1-5, raise k or the cap only if recall-vs-k still climbs.
+Keep the cap check: report true pairs lost to caps. It should stay near 3.
+Step 7: Make limits data-driven
+Replace fixed counts (50, 0.015) with percentiles or shares of row count.
+Keep the exact-key junk filter, set as a share of file size, because hidden files may have larger duplicate groups.
+Step 8: Final report and freeze
+Table: recall per group, recall per block, candidates per A row, time per stage, true pairs lost to caps.
+Time must be ≤ ~25 s for the whole step.
+Print ~30 remaining misses, labeled by type.
+Save the candidate pairs with the block bitmask and n-gram score, because the model needs them as features.
+Stop rule
+
+Move on to features and the model when name-reachable recall is ≥ 98%, or when the remaining misses are shown to be unreachable by any block.
+
+================================================================================
+Prompt 19 [2026-12-05 14:08:14 +05:30]
+================================================================================
+Now explain the output 
+
+================================================================================
+Prompt 20 [2026-12-05 14:23:22 +05:30]
+================================================================================
+write the code directly into file for this :
+Goal: turn each candidate pair (~800k) into numbers that tell the model "same company or not". Name is the main evidence. City, date and jurisdiction separate look-alikes. Context features handle no-match rows and duplicates.
+
+0. Ground rules
+One function, two uses: build_features(pairs, A, B) is called by training and by run.sh. No separate code paths.
+Labels: positive = pair in sample_key. Negatives = other candidates, but only for the 2,500 labeled A rows. All other A rows are unlabeled and never used for training.
+No leakage: nothing from sample_key may enter a feature. Anything learned from data (IDF, name popularity, city vocab) comes from the A and B files only, which is also available on the hidden files.
+Three-state fields: for city, jurisdiction, date and address, each pair gets match / conflict / missing as separate codes, never 0 for both "missing" and "different".
+Speed: precompute per-record things once (tokens, IDF, token sets). Only pair-level work is done per pair. Budget about 25 s on one core.
+1. Name features (on name_core)
+Feature	What it captures
+RapidFuzz token_set, token_sort, partial ratio	word order, extra words, truncation
+Jaro-Winkler	small typos near the start
+name_nospace ratio	split-word typos like NationalF inance
+N-gram cosine (from blocking)	overall character overlap
+Prefix flag	one name starts the other (bors. vs brothers)
+Length difference, token count A and B	word drops
+Exact name_core equal / exact name_nospace equal	easy matches
+2. Token evidence
+IDF-weighted overlap: shared IDF ÷ total IDF. Dhanor matters, Holdings doesn't.
+Counts: shared, A-only, B-only tokens.
+Typo-aware token match: for each unmatched token, best character similarity to any token on the other side. Report the mean and the min. Handles Infrastruucture and Itl..
+Rare-token shared flag: do they share a token that is rare in the data?
+3. Legal suffix
+Equal / different / missing. Weak signal, but pte vs pvt hints at different countries.
+4. Field features
+Jurisdiction: same / conflict / missing. Conflict is the near-veto signal (0 conflicts in 1,649 true pairs).
+City: use the expanded city. Same / different / missing. Ambiguous codes like kol compared by prefix.
+Address: compare pooled city + address tokens (this survives the swapped rows). Output state, plus token overlap when both exist. Exact address_norm equal as its own flag, since 10 renamed pairs share it.
+Date: same full date / same year and month / same year / conflict / missing, using the set of possible readings. Plus year difference when both have a year. No day differences.
+Comparable fields: how many of the four fields both sides have.
+5. Blocking information
+Block bitmask, rank of B in A's list, whether the pair came from the address block only. Pairs found only by address have weak name evidence, so the model must treat them differently.
+6. Context features (important for 37% no-match rows and multi-match)
+Gap to best: this pair's name score minus the best score among that A row's candidates.
+Near-equal count: how many candidates for this A row score within a small margin of the best.
+Same from the B side: B rows can match two A rows.
+Name popularity: rows sharing this name_core in A and in B. Generic names need extra evidence from city, year and jurisdiction.
+Score rank of this pair within the A row and within the B row.
+7. Registry reference (gated)
+Test first: how often do the numeric digits match in true pairs versus random pairs?
+Add it only if near-zero false hits. Use as a feature only, never a rule. It is 72% empty.
+8. Checks before training
+Label rate in the table (positives ÷ labeled candidates).
+Single-feature AUC for each feature. A feature near 0.5 is broken or useless. A feature near 1.0 is suspicious and may be leaking.
+Missing-state counts per feature.
+Time per feature group, so you know where the 25 s goes.
+Same feature values from a second run (determinism).
+9. Output
+Feature table: a_id, b_id, features (float32), block bitmask, label (labeled rows only).
+Feature dictionary: each feature, its meaning, and what its missing state means.
+
+================================================================================
+Prompt 21 [2026-12-05 14:26:58 +05:30]
+================================================================================
+explain the output properly 
+
+================================================================================
+Prompt 22 [2026-12-05 14:31:08 +05:30]
+================================================================================
+What to fix first
+
+1. Context features may leak between train and test (biggest risk).
+
+a_margin_top, a_gap_to_best, b_score_rank and similar use the whole candidate list of an A row or a B row.
+That is fine if the list is built the same way on hidden data. It is not fine if the labeled rows differ from the rest, for example if you computed B-side ranks using only the 2,500 labeled A rows.
+Check: B-side features (b_gap_to_best, b_score_rank) must be computed over all 50k A rows' candidates, not only the labeled subset. Otherwise training sees a thinner B side than run.sh will, and the model shifts on hidden data.
+Also confirm the score they are based on does not use any label.
+
+2. Training negatives are cleaner than real life.
+
+The 2,500 labeled rows include all their true matches, so negatives are real negatives. Good.
+But in the hidden run, ~97% of pairs come from A rows the model never saw. Check that the pair mix (candidates per A row, no-match rate) in the 2,500 sample looks like the rest. If the sample was drawn non-randomly, say so in claims.json.
+
+3. registry_ref needs an ablation, not just a gate.
+
+135/135 on true pairs looks too clean. Digits matching exactly in every case suggests the generator copied the same number into both files, so the hidden files probably follow the same rule. But "probably" is a guess.
+Train with and without it. If F1 gain is small, drop it. If the gain is large, keep it and state the dependence.
+Also check how many of the 135 are the renamed pairs: those are the only ones it uniquely rescues.
+
+4. date_state AUC 0.9989 deserves a direct test.
+
+I called it not-leakage because it uses only the files. That is likely right, but verify by shuffling the date columns of B and checking the feature collapses to ~0.5.
+Also confirm it is defined only on pairs where both dates exist, with no value that encodes the label.
+Smaller checks
+Duplicate pairs: confirm no pair appears twice in the table and no (a, b) is in both train and test of any CV fold. Use group-CV by A id and keep any B row that matches two A rows in one fold.
+Constant features: drop jur_state if it is constant outside missing, or keep it but don't read much into it.
+NaN handling: the -1 coding for missing is fine for trees. Make sure it is never fed to a model that treats it as a number, such as logistic regression.
+Positive count: 1,552 positives, but earlier recall counted ~1,552 reachable of 1,649. Confirm the other ~97 are simply absent from the table, not mislabeled.
+
+================================================================================
+Prompt 23 [2026-12-05 14:34:46 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+InvalidOperationError                     Traceback (most recent call last)
+Cell In[71], line 152
+    148 )
+    149 pre_audit.check_context_full_universe()
+    150 pre_audit.check_sample_representativeness()
+    151 pre_audit.check_reg_ref_by_group()
+--> 152 pre_audit.check_date_permutation()
+    153 pre_audit.check_smaller_invariants()
+
+Cell In[71], line 99, in PreTrainingAudit.check_date_permutation(self)
+     95         """4. Shuffle B date columns and verify date_state & year_diff AUC collapse to ~0.50."""
+     96         rng = np.random.default_rng(123)
+     97         perm = rng.permutation(self.df_b.height)
+     98         df_b_shuf = self.df_b.with_columns(
+---> 99             pl.Series("incorporated_year_norm", self.df_b["incorporated_year_norm"].to_numpy()[perm], dtype=pl.Int32),
+    100             pl.Series("incorporated_md_norm", [self.df_b["incorporated_md_norm"].to_list()[i] for i in perm], dtype=pl.List(pl.Utf8)),
+    101             pl.Series("incorporated_precision_norm", [self.df_b["incorporated_precision_norm"].to_list()[i] for i in perm], dtype=pl.Utf8),
+    102         )
+
+File ~\Desktop\Solvendo\a-ml-venv\Lib\site-packages\polars\series\series.py:357, in Series.__init__(self, name, values, dtype, strict, nan_to_null)
+    354             return
+    356     if dtype is not None:
+--> 357         self._s = self.cast(dtype, strict=strict)._s
+    359 elif _check_for_torch(values) and isinstance(values, torch.Tensor):
+    360     self._s = numpy_to_pyseries(
+    361         name, values.numpy(force=False), strict=strict, nan_to_null=nan_to_null
+    362     )
+
+File ~\Desktop\Solvendo\a-ml-venv\Lib\site-packages\polars\series\series.py:4875, in Series.cast(self, dtype, strict, wrap_numerical)
+   4873 # Do not dispatch cast as it is expensive and used in other functions.
+   4874 dtype = parse_into_dtype(dtype)
+-> 4875 return self._from_pyseries(self._s.cast(dtype, strict, wrap_numerical))
+
+InvalidOperationError: conversion from `f64` to `i32` failed in column 'incorporated_year_norm' for 19113 out of 50000 values: [NaN, NaN, … NaN]
+
+Did not show all failed cases as there were too many.
+
+================================================================================
+Prompt 24 [2026-12-05 14:36:02 +05:30]
+================================================================================
+now explain the output
+
+================================================================================
+Prompt 25 [2026-12-05 14:44:33 +05:30]
+================================================================================
+code this properly and keep the context of the previous steps we did in mind:
+Step-by-step plan: model training
+
+Rule for every step: change one thing, record the result, keep only what helps.
+
+Step 1: Fix the splitter
+Pack positive components by positives first, then no-match components by total size.
+A component = A ids and B ids linked by any candidate or true pair. Nothing may span two folds.
+Assert: ~500 A ids, ~310 positives and ~184 no-match A ids per fold.
+Assert: no (a, b) pair and no component appears in two folds.
+Step 2: Baseline model
+LightGBM with num_threads=1, deterministic=True, fixed seed.
+Shallow trees (num_leaves 15-31), low learning rate, min_child_samples ~20, row and feature subsampling, L2 regularization.
+Early stopping on a small inner validation split from the training folds only. Never touch the test fold.
+No oversampling.
+Collect one out-of-fold probability for every labeled pair.
+Step 3: Raw model check
+Report precision, recall, F1 at the best threshold, per fold and pooled.
+Report AUC and average precision, which show ranking quality regardless of threshold.
+If folds differ a lot, stop and check the splitter first.
+Step 4: Decoding (soft 1-to-1)
+Per A row, keep the best B if its probability is at or above threshold t.
+Keep a runner-up only if it is above a higher cutoff c and within gap g of the best.
+Apply the same rule from the B side.
+Search t, c, g on a coarse grid using the out-of-fold predictions.
+Compare against the plain threshold with no decoding, so you see what decoding adds.
+Step 5: Honest F1
+Do the tuning nested: pick t, c, g on 4 folds, score on the 5th, repeat.
+Count recall against all 1,649 true pairs, so the 97 missed by blocking count as misses.
+Plot F1 against t. Prefer a flat peak over a sharp one.
+Report pooled F1 and the spread across folds.
+Step 6: Ablations (same folds each time)
+Run	Question it answers
+All features	Baseline
+Without reg_ref_state	Is it worth the dependence? Drop unless the gain is clear
+Name features only	What city, date and address add
+Without context features	What they add on the no-match rows
+scale_pos_weight on	Does weighting beat threshold tuning?
+HistGradientBoosting	Is LightGBM needed, or is the simpler install enough?
+Keep the simplest option that is within noise (about 0.002 F1) of the best.
+Step 7: Error analysis
+Print 30 false positives and 30 false negatives.
+Label each: generic name, same name in different place, renamed, typo, truncation, blocking miss.
+Fix only problems that are common and general. Don't tune to single examples.
+Step 8: Calibration and stability
+Check that predicted probabilities roughly match observed rates.
+Rerun with 3 different seeds. F1 should move by less than ~0.003.
+Step 9: Final model
+Fit on all 2,500 labeled rows with the chosen settings and tree count.
+Save: model file, t, c, g, feature order, library versions.
+Step 10: Timing check for run.sh
+Score all ~800k pairs on one core. Target a few seconds.
+Add up the whole pipeline (normalize 2.5 s + blocking 11 s + features 12 s + scoring + decoding). It must stay well under 90 s with margin, since the grader's CPU may be slower. Aim for 45 s or less on your machine.
+Outputs
+Model file and settings.
+Out-of-fold predictions and ablation table.
+Pooled F1 with a range, plus precision and recall.
+Error analysis summary.
+Rules
+Never report a number tuned on the same rows it is scored on.
+Report F1 as a range. With about 1,600 positives, the noise is roughly ±0.01-0.02.
+The labeled sample is random (confirmed), so the CV estimate should transfer, but the hidden files may differ slightly.
+
+================================================================================
+Prompt 26 [2026-12-05 14:47:58 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+Cell In[91], line 126
+    122         return folds, comp_ids
+    123 
+    124 
+    125 splitter = ConnectedGroupSplitter(n_splits=5, seed=42)
+--> 126 cv_folds, cv_comps = splitter.assign_folds(labeled_features_df, df_a_norm, df_key)
+
+Cell In[91], line 116, in ConnectedGroupSplitter.assign_folds(self, labeled_df, df_a_norm, df_key)
+    112 
+    113             f_all_a = {ai for r, fl in comp_fold.items() if fl == f for ai in comp_a[r]}
+    114             f_pos = int(sum(labels[i] for i in np.flatnonzero(va_m)))
+    115             f_nm_a = sum(1 for ai in f_all_a if ai not in pos_a_set)
+--> 116             assert 400 <= len(f_all_a) <= 600, f"Unbalanced A-IDs in fold {f}: {len(f_all_a)}"
+    117             assert 270 <= f_pos <= 350, f"Unbalanced positives in fold {f}: {f_pos}"
+    118             assert 150 <= f_nm_a <= 220, f"Unbalanced no-match A in fold {f}: {f_nm_a}"
+    119             print(f"  Fold {f}: A_ids={len(f_all_a)} | no_match_A={f_nm_a} | pos={f_pos} | cand_rows={int(va_m.sum()):,}")
+
+AssertionError: Unbalanced A-IDs in fold 0: 2486
+
+================================================================================
+Prompt 27 [2026-12-05 14:51:46 +05:30]
+================================================================================
+Now read each output cell and explain me in simple points and also list down any problems, cautions, or fixes 
+
+================================================================================
+Prompt 28 [2026-12-05 15:17:36 +05:30]
+================================================================================
+Part 1: Fixing the issues
+
+Rule: change one thing at a time, rerun the same nested 5-fold CV, record the result. Treat F1 moves under ~0.003 as noise.
+
+Step 1: Freeze a baseline
+Save current numbers: nested F1 0.9571, per-fold spread, 23 model misses, 16 false positives, runtime 39.6 s.
+Save the current out-of-fold predictions so every change can be compared pair by pair.
+Step 2: Fix O/S
+In NameNormalizer, map o/s (also o / s) to overseas before punctuation is removed.
+Unit tests: Wenzon O/S Glass KK, APEX O/S BEARINGS, plus a negative test where o s appears inside a real name.
+Rebuild normalized columns, then rerun blocking and features.
+Step 3: Fix joined suffixes
+General rule: if the last token is made of two known suffix words (pteltd, pvtltd, ptyltd), split it, then apply the normal suffix logic.
+Build the suffix word list from the data, not from the 2 examples seen.
+Unit tests: Wenoda Power PteLtd gives core wenoda power, suffix private limited. Add a negative test so real names are not split.
+Check the share of names changed. It should be small. A big number means the rule is too broad.
+Step 4: Fix the threshold grid
+Extend t_grid to 0.20 to 0.60 in steps of 0.05.
+Confirm the chosen t is inside the grid, not on an edge.
+Step 5: Blank-name rule
+If either side has a blank name, require a city or year match, and use a higher cutoff.
+Check that it removes the A008925 false positive without losing the 2 blank-name true pairs found earlier.
+Keep it simple. It affects about 2 rows.
+Step 6: Rerun and compare
+Rerun blocking, features and nested CV.
+Check: name-reachable recall stays at or above 98.85%, candidates per A row stay near 16, and candidate count doesn't jump.
+Compare F1, precision, recall and fold spread with Step 1.
+Print which of the 23 old misses and 16 old false positives were fixed, and whether any new errors appeared.
+Step 7: Decide
+Keep a fix only if it helps or is neutral, and is a general rule.
+Don't add more rules from the remaining misses (rebrands, rare typos).
+Step 8: Final retrain
+Fit on all 2,500 rows with the chosen settings.
+Save the model, t, c, g, feature order and library versions.
+
+(The scoring-speed idea is moved to the Performance Optimization stage you listed.)
+
+Part 2: Check and validation for 800K pairs
+Step 1: Table integrity
+About 800k rows, zero duplicate (a, b) pairs.
+Every id exists in its file.
+No NaN or inf beyond the intended -1 or missing codes.
+Feature columns and order match the saved model exactly.
+Step 2: Determinism
+Run the pipeline twice. Outputs must be identical.
+Shuffle the input row order. The set of matches must stay the same.
+Step 3: Stage timing on one core
+Run under taskset -c 0 with OMP_NUM_THREADS=1.
+Record time for normalize, blocking, features, scoring and decoding.
+Total must stay well under 90 s. The grader may be 1.5 to 2 times slower than your machine.
+Step 4: Memory
+Record peak memory for the sparse products and the 800k × 44 table.
+Confirm it fits in about 4 GB.
+Step 5: Score distribution
+Histogram of probabilities. Expect a strong split near 0 and near 1.
+Predicted match rate on A should be about 58-59% (sample suggests 63.2% × 0.927 = 58.6%).
+Share of A rows with 2 or more matches should be about 4-5%.
+Step 6: Label-free quality checks
+Spot check 50 predicted matches and 50 rejected high-score pairs by eye.
+No predicted pair should have two different filled jurisdictions.
+No predicted pair should have a date conflict without a strong reason.
+No B row matched to many A rows (hub check).
+Step 7: Pipeline check on the labeled sample
+Score the 2,500 labeled A rows inside the full 50k run against sample_key.
+The final model saw these rows, so this number is optimistic. It proves the pipeline works end to end, not generalization. Never report it as expected F1.
+Step 8: Stress tests
+Swap A and B and run again. Matches should mirror, with a similar count.
+Run on a 10% slice and a 2x copy. No crash, and time scales as expected.
+Add blank rows, empty columns and odd dates to a copy. No crash.
+Simulate extra duplicates in B. Check the soft 1-to-1 rule keeps the real duplicates.
+Step 9: Output format sanity
+Exactly two columns, no header, no duplicate rows, valid ids.
+
+
+Code it properly
+
+================================================================================
+Prompt 29 [2026-12-05 16:57:27 +05:30]
+================================================================================
+explain the iutput in propper points to me 
+
+================================================================================
+Prompt 30 [2026-12-05 17:03:28 +05:30]
+================================================================================
+Step-by-step plan: fixes from the last validation
+
+Rule: change one thing at a time, rerun, record the result. Treat F1 moves under ~0.003 as noise.
+
+Step 1: Clean timing (decides everything else)
+Run the full 50k × 50k pipeline with no tracemalloc, under taskset -c 0 and OMP_NUM_THREADS=1.
+Record time per stage: normalize, blocking, features, scoring, decoding.
+Compare with the earlier clean run (normalize 2.9 s, blocking 12.6 s, features 11.2 s, scoring 12.8 s).
+If features is still far above 11 s, find what changed: feature count went from 44 to 43 and pairs from 803,665 to 803,677, so the code changed. Diff the feature code against the earlier version.
+Run it 2 times and use the faster one. Machine noise is common.
+Step 2: Sort inputs by record_id
+At the start of normalization, sort both files by record_id.
+Rerun the row-shuffle test. The diff must be 0 pairs.
+Step 3: Inspect the 13 date-conflict matches
+Print all 13 with name, city, jurisdiction, both dates, probability and block.
+Decide: model error, or genuine data noise (for example, a wrong date in one file).
+If errors: add a rule that rejects a date conflict unless the name is an exact match and the probability is very high. Test it nested, and check it loses no true pairs, since in training date conflicts had 0 positives.
+Step 4: Extend the t grid
+Use 0.05 to 0.40 in steps of 0.05.
+Rerun the nested CV. Confirm the chosen t is inside the grid, with an assertion in code, not just a printed message.
+Check that F1 stays flat, which means the threshold isn't critical.
+Step 5: Replace the blank-name rule
+Remove the flat blank_t = 0.90.
+New rule: for a blank-name pair, accept if addr_exact_eq = 1 AND the date overlaps (date_state >= 1). Reject if the date is missing or conflicting, or the address isn't exact.
+Check against the evidence:
+Must reject the 2 A008925 false positives (both had date_state = -1).
+Must keep A015954–B049444 and the 4 rejected pairs that look genuine.
+Keep it simple, since it touches about 10 rows.
+Step 6: Fix the runner-up rule (c and g)
+Problem: Verdant United/Unnited Textiles were rejected at p = 0.888 and 0.878 because the best was 0.999 and g = 0.10.
+Test wider g values (0.10 to 0.50) and several c values (0.5 to 0.9), nested.
+Also test a name-based keep: keep a runner-up if its name similarity to A is also very high and its probability is above c.
+Confirm the injected-duplicate test still keeps 25/25, and the false-duplicate rate doesn't rise.
+Confirm c and g are inside their grids, with assertions.
+Step 7: Name-evidence floor
+Target: Meridian Imports Systems vs Yoraiv Global Cables (p = 0.893, accepted only on address and date).
+Rule: if the name similarity is very low, require a higher probability.
+Check against the 6 renamed pairs rescued by the address block. If the rule drops them, loosen it or skip it. Keep it only if it saves more false positives than it costs true pairs.
+Step 8: Rerun and compare
+Rerun the nested 5-fold CV with all kept changes.
+Compare with F1 0.9603: precision, recall, errors fixed, and new errors created.
+Keep each change only if it helps or is neutral.
+Step 9: Re-validate the 800K run
+Rerun the integrity, determinism, shuffle, swap and injected-duplicate checks.
+Check the 13 date-conflict count again, and the match rate (should stay near 58.6%).
+Step 10: Freeze
+Retrain on all 2,500 rows with the final settings.
+Save the model, t, c, g, rules, feature order and library versions.
+
+================================================================================
+Prompt 31 [2026-12-05 17:06:30 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+NameError                                 Traceback (most recent call last)
+Cell In[28], line 41
+     37 print("=== Step 1: Clean 1-Core Timing (NO tracemalloc, 2 runs) ===")
+     38 print("Core pin:", SingleCoreGuard.apply())
+     39 clean_runs = []
+     40 for r_idx in range(2):
+---> 41     gc.collect()
+     42     clean_runs.append(final_pipe_v2.infer(df_a, df_b, final_booster_v2, final_meta_v2))
+     43     print(f"  Run {r_idx + 1}:", {k: round(v, 2) for k, v in clean_runs[-1]["timings"].items()})
+     44 best_clean_run = min(clean_runs, key=lambda r: r["timings"]["total"])
+
+NameError: name 'gc' is not defined
+
+================================================================================
+Prompt 32 [2026-12-05 17:13:47 +05:30]
+================================================================================
+read the outputs of the cells and also the artificarts properly 
+and tell me in simple points what has happend now 
+
+================================================================================
+Prompt 33 [2026-12-05 19:49:53 +05:30]
+================================================================================
+Rule: change one thing at a time, rerun, record the result. Treat F1 moves under ~0.003 as noise.
+
+Part 1: Remaining notebook items
+Step 1: Pin all thread settings
+Set these at the very top of the notebook, before importing numpy, polars or lightgbm:
+OMP_NUM_THREADS=1, OPENBLAS_NUM_THREADS=1, MKL_NUM_THREADS=1, POLARS_MAX_THREADS=1
+Set LightGBM num_threads=1 in the model parameters.
+Check that Polars actually reports 1 thread (pl.thread_pool_size()).
+Run under taskset -c 0.
+Step 2: Cold-start timing
+Time the whole pipeline in a fresh Python process, including imports, loading the model and reading the CSVs. run.sh pays this cost on every run.
+No tracemalloc. Run twice and record both times.
+Target: 45 s or less on your machine. The last clean number was ~36 s.
+Record per-stage times: normalize, blocking, features, scoring, decoding.
+Step 3: Add the time guard
+Check elapsed time before scoring.
+If elapsed time passes ~70 s, skip the remaining optional work and write the best matches available (exact-key matches plus any scored pairs), so the program never times out empty-handed.
+Test it by lowering the limit to a small value (for example 5 s) and confirming that a valid matches.csv still comes out.
+Step 4: Stress test with false look-alikes
+Purpose: check that the wide gap g = 0.30 doesn't create false duplicates.
+Build a test copy of B: take real B rows and add look-alikes with the same name and city but a different company. Differ in year or jurisdiction, and use a different address.
+Run the decoder and measure:
+the false-match rate on the look-alikes;
+whether the 25 injected true duplicates are still kept.
+If false matches rise noticeably, lower g to 0.20, which is still inside the tied plateau (0.20 to 0.60). Rerun nested CV to confirm F1 doesn't drop.
+Step 5: Optional plateau choice for t
+F1 is flat for t in 0.10 to 0.40. Compare t = 0.15 with t = 0.25 in nested CV.
+Switch to 0.25 only if F1 differs by under 0.002. Otherwise keep 0.15.
+Step 6: Freeze the decision rules
+Final values: t, c, g, blank-name rule, date-conflict rule (dc_exact_name_p = 0.95).
+Assert in code that t, c and g are strictly inside their grids.
+Save them to model_meta.json.
+Step 7: Final results cell (notebook)
+Prints, from saved files only (no retraining):
+nested P, R, F1 and fold spread
+error counts (FP, model FN, blocking misses)
+blocking recall (reachable and overall)
+calibration (Brier, ECE) and seed stability
+per-stage timings and the cold-start total
+match rate, jurisdiction and date conflicts, hub check
+saved t, c, g, rules and library versions
+It also states the caveat: F1 is an estimate from the 2,500 labeled rows, and the rules were chosen after seeing their errors, so quote about 0.95 to 0.96.
+Part 2: Freeze and hand over to the module notebook
+Step 8: Freeze checklist
+All values from Part 1 are saved in model_meta.json.
+The final output of the notebook pipeline is saved (for example matches_notebook.csv, ~30,559 pairs) as the reference for the later comparison.
+Save the exact library versions (polars, numpy, scipy, rapidfuzz, lightgbm, scikit-learn, unidecode).
+Step 9: Plan the module split (so nothing is lost in translation)
+List every notebook cell that the predict path uses, and map each to a module:
+normalize.py: name, address, city, date and jurisdiction normalizers, plus the learners (suffix, joined suffix, city vocab)
+blocking.py: exact keys, n-gram, address blocks, caps
+features.py: the 43 features in the saved order
+decode.py: threshold, soft 1-to-1, date and blank-name rules
+predict.py: reads the files, runs everything, writes matches.csv
+train.py: training only, never called by run.sh
+Mark any global variable or hidden state used between cells. These are the usual source of silent differences.
+Step 10: Exit test before moving on
+The reference output exists, the model and model_meta.json are saved, and the time guard works.
+Reload the saved model in a fresh process and confirm its predictions on a fixed sample match the notebook's exactly.
+
+
+Do these steps in order and code them properly so that nothing is break there should be no mistakes in doing this 
+use the context we used from before all steps diring your thinking process and do not hallucinate 
+
+================================================================================
+Prompt 34 [2026-12-05 20:24:54 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+CalledProcessError                        Traceback (most recent call last)
+Cell In[31], line 25
+     21 cold_runs = []
+     22 with tempfile.TemporaryDirectory() as td:
+     23     for idx in range(2):
+     24         tmp_out = Path(td) / f"cold_{idx}.csv"
+---> 25         rep = ColdRunnerHarness.run_fresh(nb_path, {
+     26             "a_csv": str(a_csv), "b_csv": str(b_csv),
+     27             "model_path": str(model_path), "meta_path": str(meta_path),
+     28             "out_csv": str(tmp_out), "time_limit_s": 70.0,
+
+Cell In[30], line 274, in ColdRunnerHarness.run_fresh(cls, nb_path, cfg)
+    270             sc_p = td_p / "cold_predict.py"
+    271             cf_p = td_p / "cfg.json"
+    272             sc_p.write_text(script_txt, encoding="utf-8")
+    273             cf_p.write_text(json.dumps(cfg), encoding="utf-8")
+--> 274             proc = subprocess.run([sys.executable, str(sc_p), str(cf_p)], env=env, capture_output=True, text=True, check=True)
+    275             return json.loads(proc.stdout.strip().splitlines()[-1])
+
+File ~\anaconda3\Lib\subprocess.py:571, in run(input, capture_output, timeout, check, *popenargs, **kwargs)
+    569     retcode = process.poll()
+    570     if check and retcode:
+--> 571         raise CalledProcessError(retcode, process.args,
+    572                                  output=stdout, stderr=stderr)
+    573 return CompletedProcess(process.args, retcode, stdout, stderr)
+
+CalledProcessError: Command '['c:\\Users\\bhati\\Desktop\\Solvendo\\a-ml-venv\\Scripts\\python.exe', 'C:\\Users\\bhati\\AppData\\Local\\Temp\\tmpq04qyr84\\cold_predict.py', 'C:\\Users\\bhati\\AppData\\Local\\Temp\\tmpq04qyr84\\cfg.json']' returned non-zero exit status 1.
+
+================================================================================
+Prompt 35 [2026-12-05 21:01:18 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+RuntimeError                              Traceback (most recent call last)
+Cell In[63], line 25
+     21 cold_runs = []
+     22 with tempfile.TemporaryDirectory() as td:
+     23     for idx in range(2):
+     24         tmp_out = Path(td) / f"cold_{idx}.csv"
+---> 25         rep = ColdRunnerHarness.run_fresh(nb_path, {
+     26             "a_csv": str(a_csv), "b_csv": str(b_csv),
+     27             "model_path": str(model_path), "meta_path": str(meta_path),
+     28             "out_csv": str(tmp_out), "time_limit_s": 70.0,
+
+Cell In[62], line 278, in ColdRunnerHarness.run_fresh(cls, nb_path, cfg)
+    274             sc_p.write_text(script_txt, encoding="utf-8")
+    275             cf_p.write_text(json.dumps(cfg), encoding="utf-8")
+    276             proc = subprocess.run([sys.executable, str(sc_p), str(cf_p)], env=env, capture_output=True, text=True)
+    277             if proc.returncode != 0:
+--> 278                 raise RuntimeError(f"Fresh subprocess failed (rc={proc.returncode})\nSTDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}")
+    279             return json.loads(proc.stdout.strip().splitlines()[-1])
+
+RuntimeError: Fresh subprocess failed (rc=1)
+STDERR:
+c:\Users\bhati\Desktop\Solvendo\a-ml-venv\Lib\site-packages\lightgbm\basic.py:3816: UserWarning: Ignoring params argument, using parameters from model file.
+  _log_warning("Ignoring params argument, using parameters from model file.")
+Traceback (most recent call last):
+  File "C:\Users\bhati\AppData\Local\Temp\tmpiohyb_9l\cold_predict.py", line 2247, in <module>
+    out = pipe.infer(df_a_in, df_b_in, booster, meta, time_limit_s=float(cfg_arg.get("time_limit_s", 70.0)), t_start=t_proc_start)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bhati\AppData\Local\Temp\tmpiohyb_9l\cold_predict.py", line 2152, in infer
+    ExactKeysBlock(self.blk_cfg).run(df_an, df_bn),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bhati\AppData\Local\Temp\tmpiohyb_9l\cold_predict.py", line 680, in run
+    return PairBatch(
+           ^^^^^^^^^^
+TypeError: PairBatch() takes no arguments
+
+STDOUT:---------------------------------------------------------------------------
+RuntimeError                              Traceback (most recent call last)
+Cell In[63], line 25
+     21 cold_runs = []
+     22 with tempfile.TemporaryDirectory() as td:
+     23     for idx in range(2):
+     24         tmp_out = Path(td) / f"cold_{idx}.csv"
+---> 25         rep = ColdRunnerHarness.run_fresh(nb_path, {
+     26             "a_csv": str(a_csv), "b_csv": str(b_csv),
+     27             "model_path": str(model_path), "meta_path": str(meta_path),
+     28             "out_csv": str(tmp_out), "time_limit_s": 70.0,
+
+Cell In[62], line 278, in ColdRunnerHarness.run_fresh(cls, nb_path, cfg)
+    274             sc_p.write_text(script_txt, encoding="utf-8")
+    275             cf_p.write_text(json.dumps(cfg), encoding="utf-8")
+    276             proc = subprocess.run([sys.executable, str(sc_p), str(cf_p)], env=env, capture_output=True, text=True)
+    277             if proc.returncode != 0:
+--> 278                 raise RuntimeError(f"Fresh subprocess failed (rc={proc.returncode})\nSTDERR:\n{proc.stderr}\nSTDOUT:\n{proc.stdout}")
+    279             return json.loads(proc.stdout.strip().splitlines()[-1])
+
+RuntimeError: Fresh subprocess failed (rc=1)
+STDERR:
+c:\Users\bhati\Desktop\Solvendo\a-ml-venv\Lib\site-packages\lightgbm\basic.py:3816: UserWarning: Ignoring params argument, using parameters from model file.
+  _log_warning("Ignoring params argument, using parameters from model file.")
+Traceback (most recent call last):
+  File "C:\Users\bhati\AppData\Local\Temp\tmpiohyb_9l\cold_predict.py", line 2247, in <module>
+    out = pipe.infer(df_a_in, df_b_in, booster, meta, time_limit_s=float(cfg_arg.get("time_limit_s", 70.0)), t_start=t_proc_start)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bhati\AppData\Local\Temp\tmpiohyb_9l\cold_predict.py", line 2152, in infer
+    ExactKeysBlock(self.blk_cfg).run(df_an, df_bn),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\bhati\AppData\Local\Temp\tmpiohyb_9l\cold_predict.py", line 680, in run
+    return PairBatch(
+           ^^^^^^^^^^
+TypeError: PairBatch() takes no arguments
+
+STDOUT:
+
+================================================================================
+Prompt 36 [2026-12-05 21:02:03 +05:30]
+================================================================================
+do i have re run whole for that cell only
+
+================================================================================
+Prompt 37 [2026-12-05 21:10:59 +05:30]
+================================================================================
+read each and every output cell , the artificats folder files each line and explain me the whole we did now in points properly
+
+================================================================================
+Prompt 38 [2026-12-05 21:15:43 +05:30]
+================================================================================
+import pandas as pd
+m = pd.read_csv(r"artifacts\matches_notebook.csv", header=None, names=["a","b"])
+print(m.groupby("a").size().value_counts())   # B matches per A
+print(m.groupby("b").size().value_counts())   # A matches per B
+print(m[m.duplicated("a", keep=False)].sort_values("a").head(10))
+
+fix this code
+
+================================================================================
+Prompt 39 [2026-12-05 21:33:01 +05:30]
+================================================================================
+Now is your main task that is to do these things properly:
+1. New notebook writes the modules in a proper .py files when run the new notebook should make the files properly with tasks specifc .py files which is at last connected to one train.py file 
+2. All the logic and the fact check we did in this notebook the ml-prob should be exactly like this if there is a optimization that ccould improve the time do it without breaking the core logic and workflow of the whole project 
+3. the new notebook which makes the files should properly use the OOPS concept, code in a proper simple understanble way and solves the complex things we did exactly like you made this ml-prob file 
+4. no mistakes should there while doing this 
+
+then after doing this check the all the code once for any errors the folder files structure should be as per check_format.py (no changes should done in that file it is restricted i.e no changes in check_format.py) 
+
+thee train.py should save the model, the model_meta.json and every other thing that is necessary in solving this problem as per company guidelines 
+that are:
+Problem A — The Reconciler
+What the problem is
+You get two files. Both files are lists of companies. You write a program.
+The same company often appears in both files. But the two files do not write its name the same way. One file says Reliance Industries Ltd. The other says RELIANCE INDUSTRIES LIMITED or Reliance Inds.
+Your job: find which rows in file A and file B are the same company.
+The files are register_a.csv and register_b.csv. Each has about 50,000 rows.
+Your program must do this in under 90 seconds, on one CPU core, with no internet, on data it has never seen before.
+The columns
+record_id
+a number for the row. Unique inside its own file.
+name
+the company name, as that file writes it.
+jurisdiction
+a two-letter country code. Sometimes empty.
+city
+sometimes empty, sometimes shortened.
+address_line
+often empty, written in different ways.
+incorporated
+a date. Several date formats. Sometimes only a year. Often empty.
+registry_ref
+the file's own reference number. Different in the two files. Usually empty.
+What to send us
+1. matches.csv — your answer. Two columns. No header row.
+a_record_id,b_record_id
+One row for each pair you think is the same company. Order does not matter.
+2. run.sh — one command that runs everything:
+./run.sh register_a.csv register_b.csv matches.csv
+It must work on a clean Linux computer with no internet. Include anything you need, or write exact install steps in SETUP.md. If we cannot run it, we cannot score it.
+3. Your code. Organise it however you like.
+4. claims.json — the score you expect:
+{ "expected_precision": 0.00, "expected_recall": 0.00,
+"expected_f1": 0.00, "how_you_measured": "one paragraph" }
+How we score it
+We compare your matches.csv with our correct answers, using a second pair of files you never see. We use the F1 score. It uses two numbers:
+• Precision — of the pairs you sent us, how many were correct?
+• Recall — of all the correct pairs that exist, how many did you find?
+F1 is high only when both numbers are high. If either one is low, F1 is low. So you cannot win by sending very few pairs, and you cannot win by sending every possible pair.
+We give you the metric, the exact file format, and a small program that checks whether your file is formatted correctly. We do not give you the program that calculates your score.
+So how do you know how you are doing? We give you sample_key.csv. It contains 2,500 rows from file A, with all their correct matches. Use it to measure yourself. It is a sample, not the full answer — think carefully about what a sample can and cannot tell you.
+
+
+
+once I run the new notebook and i check once manullay by running it myself (you at last  tell me how to run those files about what u did) then only we will move to 
+writing the run.sh , setup.md and wheels folder 
+
+do these things properly and have the context of the previous steps we did all along and perform the next steps properly without hallunicating 
+do your best
+
+================================================================================
+Prompt 40 [2026-12-05 21:44:59 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+RuntimeError                              Traceback (most recent call last)
+Cell In[10], line 8
+      4     env_1c[_k] = "1"
+      5 
+      6 p_tr = subprocess.run([sys.executable, str(writer.src_dir / "train.py")], cwd=str(writer.root_dir), env=env_1c, capture_output=True, text=True)
+      7 if p_tr.returncode != 0:
+----> 8     raise RuntimeError(f"train.py failed:\nSTDERR:\n{p_tr.stderr}\nSTDOUT:\n{p_tr.stdout}")
+      9 print("train.py ->", p_tr.stdout.strip())
+     10 
+     11 print("\n=== Running src/predict.py in fresh 1-core process ===")
+
+RuntimeError: train.py failed:
+STDERR:
+Traceback (most recent call last):
+  File "c:\Users\bhati\Desktop\Solvendo\src\train.py", line 457, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "c:\Users\bhati\Desktop\Solvendo\src\train.py", line 441, in main
+    out = train_all()
+          ^^^^^^^^^^^
+  File "c:\Users\bhati\Desktop\Solvendo\src\train.py", line 375, in train_all
+    assert min(train_cfg.c_grid) < c_final < max(train_cfg.c_grid)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+STDOUT:
+
+================================================================================
+Prompt 41 [2026-12-05 21:49:10 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+RuntimeError                              Traceback (most recent call last)
+Cell In[10], line 8
+      4     env_1c[_k] = "1"
+      5 
+      6 p_tr = subprocess.run([sys.executable, str(writer.src_dir / "train.py")], cwd=str(writer.root_dir), env=env_1c, capture_output=True, text=True)
+      7 if p_tr.returncode != 0:
+----> 8     raise RuntimeError(f"train.py failed:\nSTDERR:\n{p_tr.stderr}\nSTDOUT:\n{p_tr.stdout}")
+      9 print("train.py ->", p_tr.stdout.strip())
+     10 
+     11 print("\n=== Running src/predict.py in fresh 1-core process ===")
+
+RuntimeError: train.py failed:
+STDERR:
+Traceback (most recent call last):
+  File "c:\Users\bhati\Desktop\Solvendo\src\train.py", line 458, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "c:\Users\bhati\Desktop\Solvendo\src\train.py", line 442, in main
+    out = train_all()
+          ^^^^^^^^^^^
+  File "c:\Users\bhati\Desktop\Solvendo\src\train.py", line 376, in train_all
+    assert min(train_cfg.c_grid) < c_final < max(train_cfg.c_grid), f"c_final={c_final} on edge of {train_cfg.c_grid}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: c_final=0.35 on edge of (0.35, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 0.98)
+
+STDOUT:
+Nested fold params: [{'t': 0.15, 'c': 0.35, 'g': 0.5, 'tied_c': [0.35, 0.45, 0.5], 'tied_g': [0.5, 0.6]}, {'t': 0.15, 'c': 0.35, 'g': 0.5, 'tied_c': [0.35, 0.45, 0.5], 'tied_g': [0.5, 0.6]}, {'t': 0.05, 'c': 0.45, 'g': 0.6, 'tied_c': [0.35, 0.45, 0.5], 'tied_g': [0.5, 0.6]}, {'t': 0.15, 'c': 0.35, 'g': 0.2, 'tied_c': [0.35, 0.45, 0.5, 0.6, 0.7], 'tied_g': [0.2, 0.3, 0.4, 0.5, 0.6]}, {'t': 0.15, 'c': 0.45, 'g': 0.6, 'tied_c': [0.35, 0.45, 0.5], 'tied_g': [0.5, 0.6]}]
+
+================================================================================
+Prompt 42 [2026-12-05 21:50:46 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+RuntimeError                              Traceback (most recent call last)
+Cell In[20], line 8
+      4     env_1c[_k] = "1"
+      5 
+      6 p_tr = subprocess.run([sys.executable, str(writer.src_dir / "train.py")], cwd=str(writer.root_dir), env=env_1c, capture_output=True, text=True)
+      7 if p_tr.returncode != 0:
+----> 8     raise RuntimeError(f"train.py failed:\nSTDERR:\n{p_tr.stderr}\nSTDOUT:\n{p_tr.stdout}")
+      9 print("train.py ->", p_tr.stdout.strip())
+     10 
+     11 print("\n=== Running src/predict.py in fresh 1-core process ===")
+
+RuntimeError: train.py failed:
+STDERR:
+Traceback (most recent call last):
+  File "c:\Users\bhati\Desktop\Solvendo\src\train.py", line 458, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "c:\Users\bhati\Desktop\Solvendo\src\train.py", line 442, in main
+    out = train_all()
+          ^^^^^^^^^^^
+  File "c:\Users\bhati\Desktop\Solvendo\src\train.py", line 376, in train_all
+    assert min(train_cfg.c_grid) < c_final < max(train_cfg.c_grid), f"c_final={c_final} on edge of {train_cfg.c_grid}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: c_final=0.45 on edge of (0.45, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95)
+
+STDOUT:
+Nested fold params: [{'t': 0.15, 'c': 0.45, 'g': 0.6, 'tied_c': [0.45, 0.5], 'tied_g': [0.5, 0.6]}, {'t': 0.15, 'c': 0.45, 'g': 0.6, 'tied_c': [0.45, 0.5], 'tied_g': [0.5, 0.6]}, {'t': 0.05, 'c': 0.45, 'g': 0.6, 'tied_c': [0.45, 0.5], 'tied_g': [0.5, 0.6]}, {'t': 0.15, 'c': 0.6, 'g': 0.4, 'tied_c': [0.45, 0.5, 0.6, 0.7], 'tied_g': [0.2, 0.3, 0.4, 0.5, 0.6]}, {'t': 0.15, 'c': 0.45, 'g': 0.6, 'tied_c': [0.45, 0.5], 'tied_g': [0.5, 0.6]}]
+
+================================================================================
+Prompt 43 [2026-12-05 21:55:34 +05:30]
+================================================================================
+now check the output cells and claims.json and other artifacts fils and tell me in simple points
+
+================================================================================
+Prompt 44 [2026-12-05 22:00:58 +05:30]
+================================================================================
+Rule: one change at a time, rerun, compare against matches_modules.csv and the CV numbers. Treat F1 moves under ~0.003 as noise.
+
+Step 1: B-side duplicate check (quick, may reveal a precision issue)
+Take the ~1,172 B ids that matched 2 A rows. Print 20 with both A names, cities, years and jurisdictions.
+Same name, city and year: true duplicates inside A, fine.
+Same name but different city or year: false matches. Then tighten the B-side rule, for example the runner-up on the B side needs p ≥ c and a smaller gap.
+Re-run the look-alike test and nested CV after any change.
+Step 2: Cut scoring time
+Scoring is 17.9 s with 286 trees.
+Try a higher learning rate (about 0.07) to get near 200 trees.
+Keep it only if nested F1 stays within 0.002 and the pair set differs by under ~0.2%.
+Step 3: Profile and speed up features (19 s)
+Use cProfile on the feature builder with one thread.
+The likely cost is the typo-aware token match. Cache by unique token pair, or batch with RapidFuzz cdist.
+Output must stay identical: compare the feature table before and after with array_equal.
+Step 4: Re-time cold start
+No tracemalloc, taskset -c 0, all thread variables set to 1, fresh process, 2 runs.
+Target is 40 s or less on your machine, so a 1.5x slower grader stays under 70 s.
+Confirm the time guard does not trigger.
+Step 5: Retrain and re-save
+If Steps 1-3 changed anything, run train.py again.
+Confirm t, c and g are strictly inside their grids.
+Update model_meta.json, and update claims.json only if numbers moved. Keep quoting the range 0.95 to 0.96.
+Step 6: Package for offline use
+Write requirements.txt with pinned versions from model_meta.json (polars, numpy, scipy, rapidfuzz, lightgbm, scikit-learn, unidecode).
+Build wheels/ for Linux x86_64 and your Python version: pip download -r requirements.txt -d wheels/ --only-binary=:all: --platform manylinux2014_x86_64 --python-version <X.Y>.
+Write SETUP.md: Python version, offline install command, libgomp note for LightGBM.
+Write run.sh:
+set OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, POLARS_MAX_THREADS to 1;
+run python src/predict.py "$1" "$2" "$3";
+no pip, no network, no sample_key.csv, no training.
+Use paths relative to the script, so it works from any directory.
+
+
+after this we will do offline test you tell me how to do it 
+
+================================================================================
+Prompt 45 [2026-12-05 22:06:45 +05:30]
+================================================================================
+---------------------------------------------------------------------------
+AssertionError                            Traceback (most recent call last)
+Cell In[12], line 349
+    345     a0 = base_fdf[col].to_numpy()
+    346     a1 = fast_fdf[col].to_numpy()
+    347     if not np.array_equal(a0, a1, equal_nan=True):
+    348         diff = np.nanmax(np.abs(a0 - a1))
+--> 349         raise AssertionError(f"Feature mismatch on {col}: max_abs_diff={diff}")
+    350 print(f"PASSED np.array_equal(..., equal_nan=True) across all {len(fast_fb.feature_names)} features!")
+
+AssertionError: Feature mismatch on a_margin_top: max_abs_diff=43.62804412841797
+
+================================================================================
+Prompt 46 [2026-12-05 22:08:26 +05:30]
+================================================================================
+=== Step 3a: cProfile on Baseline PairFeatureBuilder (1 thread) ===
+Baseline sub-timings (s): {'0_precompute': 0.0, '1_name_rapidfuzz': 4.487, '2_tokens': 11.18, '3_fields': 0.598, '4_blocking_meta': 0.025, '5_context': 0.27, 'TOTAL': 16.919}
+         37164938 function calls (37164921 primitive calls) in 16.286 seconds
+
+   Ordered by: internal time
+   List reduced from 359 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    3.175    3.175   10.160   10.160 c:\Users\bhati\Desktop\Solvendo\src\features.py:177(build)
+        6    2.959    0.493    2.959    0.493 c:\Users\bhati\Desktop\Solvendo\a-ml-venv\Lib\site-packages\rapidfuzz\process_cpp.py:94(cpdist)
+  7121267    1.844    0.000    1.844    0.000 {method 'get' of 'dict' objects}
+        5    1.503    0.301    6.602    1.320 C:\Users\bhati\anaconda3\Lib\selectors.py:319(select)
+  5893029    1.365    0.000    3.077    0.000 c:\Users\bhati\Desktop\Solvendo\src\features.py:262(_tok_sim)
+2064448/2064445    1.264    0.000    5.792    0.000 {built-in method builtins.max}
+  3996170    0.742    0.000    2.318    0.000 c:\Users\bhati\Desktop\Solvendo\src\features.py:294(<genexpr>)
+  8089877    0.566    0.000    0.566    0.000 {built-in method builtins.len}
+  1799486    0.472    0.000    3.285    0.000 c:\Users\bhati\Desktop\Solvendo\src\features.py:295(<genexpr>)
+  1546803    0.458    0.000    0.862    0.000 {built-in method builtins.sum}
+  3098995    0.426    0.000    0.426    0.000 {method 'startswith' of 'str' objects}
+   775805    0.385    0.000    3.670    0.000 {method 'extend' of 'list' objects}
+  1999176    0.272    0.000    0.404    0.000 c:\Users\bhati\Desktop\Solvendo\src\features.py:289(<genexpr>)
+      3/2    0.232    0.077   16.955    8.478 c:\Users\bhati\Desktop\Solvendo\a-ml-venv\Lib\site-packages\IPython\core\interactiveshell.py:3786(run_code)
+   775805    0.169    0.000    0.169    0.000 {built-in method builtins.min}
+
+
+
+
+=== Step 3b: FastPairFeatureBuilder Speed & Exact array_equal Check ===
+Fast sub-timings (s): {'0_precompute': 0.0, '1_name_rapidfuzz': 3.601, '2_tokens': 3.331, '3_fields': 0.328, '4_blocking_meta': 0.024, '5_context': 0.502, 'TOTAL': 8.009}
+PASSED np.array_equal(..., equal_nan=True) across all 43 features!
+
+================================================================================
+Prompt 47 [2026-12-05 22:32:59 +05:30]
+================================================================================
+remove all those files which we don't need now exculde the notebook files other than that so that when we run it offline we would know it works
+
+================================================================================
+Prompt 48 [2026-12-05 22:34:48 +05:30]
+================================================================================
+now what to do tell me step by step
+
+================================================================================
+Prompt 49 [2026-12-05 22:37:38 +05:30]
+================================================================================
+
+=== Running src/train.py in fresh 1-core process ===
+train.py -> Nested fold params: [{'t': 0.15, 'c': 0.6, 'g': 0.4, 'tied_c': [0.45, 0.5, 0.6, 0.7], 'tied_g': [0.2, 0.3, 0.4, 0.5, 0.6]}, {'t': 0.1, 'c': 0.6, 'g': 0.4, 'tied_c': [0.45, 0.5, 0.6, 0.7], 'tied_g': [0.3, 0.4, 0.5, 0.6]}, {'t': 0.1, 'c': 0.6, 'g': 0.4, 'tied_c': [0.45, 0.5, 0.6, 0.7], 'tied_g': [0.3, 0.4, 0.5, 0.6]}, {'t': 0.1, 'c': 0.6, 'g': 0.4, 'tied_c': [0.45, 0.5, 0.6, 0.7], 'tied_g': [0.3, 0.4, 0.5, 0.6]}, {'t': 0.1, 'c': 0.6, 'g': 0.4, 'tied_c': [0.45, 0.5, 0.6, 0.7], 'tied_g': [0.3, 0.4, 0.5, 0.6]}]
+{"precision": 0.9916, "recall": 0.9345, "f1": 0.9622, "t": 0.25, "c": 0.6, "g": 0.2, "n_trees": 193, "train_seconds": 47.92}
+
+=== Step 4: Running src/predict.py x2 in fresh 1-core process ===
+predict.py run 1 -> {'n_matches': 30501, 'guard_triggered': None, 'timings': {'normalize': 3.138, 'blocking': 10.801, 'features': 8.615, 'scoring': 6.915, 'decoding': 0.174, 'total': 29.642}, 'cold_total_s': 31.454}
+predict.py run 2 -> {'n_matches': 30501, 'guard_triggered': None, 'timings': {'normalize': 2.995, 'blocking': 10.89, 'features': 8.954, 'scoring': 7.086, 'decoding': 0.204, 'total': 30.128}, 'cold_total_s': 31.96}
+Faster cold-start = 31.45s (Target <= 40s)
+
+=== Running check_format.py (unmodified) ===
+OK: c:\Users\bhati\Desktop\Solvendo\artifacts\matches_modules.csv is well-formed â€” 30,501 unique pairs.
+This says nothing about whether they are correct.
+
+what to do now check the artfacts folder and claims.json
+
+================================================================================
+Prompt 50 [2026-12-05 22:38:27 +05:30]
+================================================================================
+so when run offline it should give me the exact same result?
+
+================================================================================
+Prompt 51 [2026-12-05 22:38:53 +05:30]
+================================================================================
+so first all those files 
+
+================================================================================
+Prompt 52 [2026-12-05 22:39:04 +05:30]
+================================================================================
+so first remove all those files
+
+================================================================================
+Prompt 53 [2026-12-05 22:40:48 +05:30]
+================================================================================
+is there any guidelines for setup,md also 
+if no then make it proper so that they just need to copy paste the commands 
+
+================================================================================
+Prompt 54 [2026-12-05 22:56:10 +05:30]
+================================================================================
+do i need to run those commands on termminal
+
+================================================================================
+Prompt 55 [2026-12-05 22:57:05 +05:30]
+================================================================================
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+Welcome to Ubuntu 24.04.2 LTS (GNU/Linux 5.15.167.4-microsoft-standard-WSL2 x86_64)
+
+ * Documentation:  https://help.ubuntu.com
+ * Management:     https://landscape.canonical.com
+ * Support:        https://ubuntu.com/pro
+
+ System information as of Sat Dec  5 17:26:59 UTC 2026
+
+  System load:  0.48                Processes:             63
+  Usage of /:   0.1% of 1006.85GB   Users logged in:       0
+  Memory usage: 6%                  IPv4 address for eth0: 172.27.76.62
+  Swap usage:   0%
+
+ * Strictly confined Kubernetes makes edge and IoT secure. Learn how MicroK8s
+   just raised the bar for easy, resilient and secure K8s cluster deployment.
+
+   https://ubuntu.com/engage/secure-kubernetes-at-the-edge
+
+This message is shown once a day. To disable it please create the
+/home/bhatiakaran/.hushlogin file.
+bhatiakaran@KaranBhatia:/mnt/c/WINDOWS/system32$
+
+
+what to do here
+
+================================================================================
+Prompt 56 [2026-12-05 22:59:01 +05:30]
+================================================================================
+how sure are you that it will run on it ?
+
+================================================================================
+Prompt 57 [2026-12-05 23:01:22 +05:30]
+================================================================================
+idk remember my wsl password
+
+================================================================================
+Prompt 58 [2026-12-05 23:02:12 +05:30]
+================================================================================
+cp -r /mnt/c/Users/bhati/Desktop/Solvendo/{src,artifacts,wheels,solvendo-problem-a,requirements.txt,run.sh,SETUP.md,claims.json} /tmp/solvendo_offline/
+cd /tmp/solvendo_offline
+
+python3 -m venv .venv
+./.venv/bin/pip install --no-index --find-links wheels -r requirements.txt
+chmod +x run.sh
+
+cd /tmp
+/tmp/solvendo_offline/run.sh /tmp/solvendo_offline/solvendo-problem-a/register_a.csv /tmp/solvendo_offline/solvendo-problem-a/register_b.csv /tmp/matches.csv
+/tmp/solvendo_offline/.venv/bin/python /tmp/solvendo_offline/solvendo-problem-a/check_format.py /tmp/matches.csv
+The virtual environment was not created successfully because ensurepip is not
+available.  On Debian/Ubuntu systems, you need to install the python3-venv
+package using the following command.
+
+    apt install python3.12-venv
+
+You may need to use sudo with that command.  After installing the python3-venv
+package, recreate your virtual environment.
+
+Failing command: /tmp/solvendo_offline/.venv/bin/python3
+
+-bash: ./.venv/bin/pip: No such file or directory
+Traceback (most recent call last):
+  File "/tmp/solvendo_offline/src/predict.py", line 17, in <module>
+    import lightgbm as lgb
+ModuleNotFoundError: No module named 'lightgbm'
+FAIL: no such file: /tmp/matches.csv
+bhatiakaran@KaranBhatia:/tmp$
+
+================================================================================
+Prompt 59 [2026-12-05 23:04:29 +05:30]
+================================================================================
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+bhatiakaran@KaranBhatia:/mnt/c/WINDOWS/system32$ cd /tmp/solvendo_offline
+rm -rf .venv
+python3 -m venv .venv
+./.venv/bin/pip install --no-index --find-links wheels -r requirements.txt
+chmod +x run.sh
+
+cd /tmp
+/tmp/solvendo_offline/run.sh /tmp/solvendo_offline/solvendo-problem-a/register_a.csv /tmp/solvendo_offline/solvendo-problem-a/register_b.csv /tmp/matches.csv
+/tmp/solvendo_offline/.venv/bin/python /tmp/solvendo_offline/solvendo-problem-a/check_format.py /tmp/matches.csv
+-bash: cd: /tmp/solvendo_offline: No such file or directory
+Error: [Errno 13] Permission denied: '/mnt/c/WINDOWS/system32/.venv'
+-bash: ./.venv/bin/pip: No such file or directory
+chmod: cannot access 'run.sh': No such file or directory
+-bash: /tmp/solvendo_offline/run.sh: No such file or directory
+-bash: /tmp/solvendo_offline/.venv/bin/python: No such file or directory
+bhatiakaran@KaranBhatia:/tmp$
+
+================================================================================
+Prompt 60 [2026-12-05 23:05:44 +05:30]
+================================================================================
+To run a command as administrator (user "root"), use "sudo <command>".
+See "man sudo_root" for details.
+
+bhatiakaran@KaranBhatia:/mnt/c/WINDOWS/system32$ set -e
+rm -rf /tmp/solvendo_offline && mkdir -p /tmp/solvendo_offline
+cp -r /mnt/c/Users/bhati/Desktop/Solvendo/{src,artifacts,wheels,solvendo-problem-a,requirements.txt,run.sh,SETUP.md,claims.json} /tmp/solvendo_offline/
+cd /tmp/solvendo_offline
+python3 -m venv .venv
+./.venv/bin/pip install --no-index --find-links wheels -r requirements.txt
+chmod +x run.sh
+cd /tmp
+/tmp/solvendo_offline/run.sh /tmp/solvendo_offline/solvendo-problem-a/register_a.csv /tmp/solvendo_offline/solvendo-problem-a/register_b.csv /tmp/matches.csv
+/tmp/solvendo_offline/.venv/bin/python /tmp/solvendo_offline/solvendo-problem-a/check_format.py /tmp/matches.csv
+set +e
+Looking in links: wheels
+Processing ./wheels/polars-2.2.0-py3-none-any.whl (from -r requirements.txt (line 1))
+Processing ./wheels/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.txt (line 2))
+Processing ./wheels/scipy-1.18.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.txt (line 3))
+Processing ./wheels/rapidfuzz-3.14.7-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.txt (line 4))
+Processing ./wheels/lightgbm-4.7.0-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.txt (line 5))
+Processing ./wheels/scikit_learn-1.9.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (from -r requirements.txt (line 6))
+Processing ./wheels/Unidecode-1.4.0-py3-none-any.whl (from -r requirements.txt (line 7))
+Processing ./wheels/polars_runtime_32-2.2.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (from polars==2.2.0->-r requirements.txt (line 1))
+Processing ./wheels/narwhals-2.30.0-py3-none-any.whl (from lightgbm==4.7.0->-r requirements.txt (line 5))
+Processing ./wheels/joblib-1.6.0-py3-none-any.whl (from scikit-learn==1.9.1->-r requirements.txt (line 6))
+Processing ./wheels/threadpoolctl-3.8.0-py3-none-any.whl (from scikit-learn==1.9.1->-r requirements.txt (line 6))
+Processing ./wheels/cloudpickle-3.1.3-py3-none-any.whl (from joblib>=1.4.0->scikit-learn==1.9.1->-r requirements.txt (line 6))
+Installing collected packages: unidecode, threadpoolctl, rapidfuzz, polars-runtime-32, numpy, narwhals, cloudpickle, scipy, polars, joblib, scikit-learn, lightgbm
+Successfully installed cloudpickle-3.1.3 joblib-1.6.0 lightgbm-4.7.0 narwhals-2.30.0 numpy-2.5.5 polars-2.2.0 polars-runtime-32-2.2.0 rapidfuzz-3.14.7 scikit-learn-1.9.1 scipy-1.18.1 threadpoolctl-3.8.0 unidecode-1.4.0
+{"n_matches": 30501, "guard_triggered": null, "timings": {"normalize": 2.126, "blocking": 9.004, "features": 5.907, "scoring": 2.712, "decoding": 0.134, "total": 19.883}, "cold_total_s": 20.531}
+OK: /tmp/matches.csv is well-formed — 30,501 unique pairs.
+This says nothing about whether they are correct.
+bhatiakaran@KaranBhatia:/tmp$
+
+
+did this offline 
+
+================================================================================
+Prompt 61 [2026-12-05 23:06:35 +05:30]
+================================================================================
+what should be submission strucutre 
+
+================================================================================
+Prompt 62 [2026-12-05 23:07:04 +05:30]
+================================================================================
+What to send us
+1. matches.csv — your answer. Two columns. No header row.
+a_record_id,b_record_id
+One row for each pair you think is the same company. Order does not matter.
+2. run.sh — one command that runs everything:
+./run.sh register_a.csv register_b.csv matches.csv
+It must work on a clean Linux computer with no internet. Include anything you need, or write exact install steps in SETUP.md. If we cannot run it, we cannot score it.
+3. Your code. Organise it however you like.
+4. claims.json — the score you expect:
+{ "expected_precision": 0.00, "expected_recall": 0.00,
+"expected_f1": 0.00, "how_you_measured": "one paragraph" }
+
+================================================================================
+Prompt 63 [2026-12-05 23:07:49 +05:30]
+================================================================================
+what happend tell me
+
+================================================================================
+Prompt 64 [2026-12-05 23:08:53 +05:30]
+================================================================================
+can we run the build_moudles.ipynb again yes or no
+
+================================================================================
+Prompt 65 [2026-12-05 23:09:14 +05:30]
+================================================================================
+will it have proper file names check it before i ran it 
+
+================================================================================
+Prompt 66 [2026-12-05 23:09:57 +05:30]
+================================================================================
+change it matches.csv now
+
+================================================================================
+Prompt 67 [2026-12-05 23:12:19 +05:30]
+================================================================================
+any update to do in setup.md
+
+================================================================================
+Prompt 68 [2026-12-05 23:12:45 +05:30]
+================================================================================
+now what to to make in final zip
+
+================================================================================
+Prompt 69 [2026-12-05 23:13:27 +05:30]
+================================================================================
+check the whole project once
+
+================================================================================
+Prompt 70 [2026-12-05 23:16:54 +05:30]
+================================================================================
+what else should be attached with problem-a
+
+================================================================================
+Prompt 71 [2026-12-05 23:17:41 +05:30]
+================================================================================
+do we also have to make a readme.md
+
+================================================================================
+Prompt 72 [2026-12-05 23:18:16 +05:30]
+================================================================================
+is good to make i think it is ?
+
+================================================================================
+Prompt 73 [2026-12-05 23:19:54 +05:30]
+================================================================================
+make a detailed mermaid code for this whole ML process we did 
+make the mermaid code here in this chat with every clear workflow present in simple way and highlighting each and every flow of the ML pipeline we made so that even a non technical person can also undestand that process while it looks at it 
+
+================================================================================
+Prompt 74 [2026-12-05 23:20:20 +05:30]
+================================================================================
+i need the code
+
+================================================================================
+Prompt 75 [2026-12-06 18:00:37 +05:30]
+[Attachment: media_1796560230017_b70df127.jpg]
+================================================================================
+is this flowchart corect
+
+================================================================================
+Prompt 76 [2026-12-06 18:01:14 +05:30]
+================================================================================
+you make one
+
+================================================================================
+Prompt 77 [2026-12-06 18:02:29 +05:30]
+================================================================================
+make one antigravity_prompts.txt file in src with all the prompts i gave you in this chat 
+
+================================================================================
+Prompt 78 [2026-12-06 18:06:56 +05:30]
+================================================================================
+go through this chat the one we are takled

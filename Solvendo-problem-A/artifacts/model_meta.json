@@ -1,0 +1,116 @@
+{
+  "t": 0.25,
+  "c": 0.6,
+  "g": 0.2,
+  "n_trees": 193,
+  "enable_os_fix": true,
+  "enable_joined_suffix": true,
+  "rules": {
+    "blank_mode": "addr_and_date",
+    "reject_date_conflict": true,
+    "dc_exact_name_p": 0.95
+  },
+  "feature_order": [
+    "name_tset",
+    "name_tsort",
+    "name_partial",
+    "name_ratio",
+    "name_jw",
+    "name_nospace_ratio",
+    "ngram_sim",
+    "name_prefix_flag",
+    "name_len_diff",
+    "name_tok_cnt_a",
+    "name_tok_cnt_b",
+    "exact_name_core_eq",
+    "exact_name_nospace_eq",
+    "tok_idf_overlap",
+    "tok_shared_cnt",
+    "tok_a_only_cnt",
+    "tok_b_only_cnt",
+    "unmatched_tok_sim_mean",
+    "unmatched_tok_sim_min",
+    "rare_tok_shared_flag",
+    "suffix_state",
+    "jur_state",
+    "city_state",
+    "addr_state",
+    "addr_jaccard",
+    "addr_exact_eq",
+    "date_state",
+    "year_diff",
+    "comparable_fields",
+    "blk_exact_hit",
+    "blk_ngram_hit",
+    "blk_addr_only",
+    "blk_hit_count",
+    "blk_rank_in_a",
+    "a_gap_to_best",
+    "a_margin_top",
+    "a_near_best_cnt",
+    "b_gap_to_best",
+    "b_near_best_cnt",
+    "a_score_rank",
+    "b_score_rank",
+    "name_pop_a",
+    "name_pop_b"
+  ],
+  "nested_cv": {
+    "precision": 0.9916344916344917,
+    "recall": 0.9345057610673135,
+    "f1": 0.9622229160162349,
+    "tp": 1541,
+    "pred": 1554,
+    "truth": 1649,
+    "fold_f1s": [
+      0.9685,
+      0.9625,
+      0.9627,
+      0.9596,
+      0.9624
+    ],
+    "fold_spread": [
+      0.9596,
+      0.9685
+    ],
+    "fp": 13,
+    "fn_model": 11,
+    "blocking_misses": 97,
+    "roc_auc": 0.99997,
+    "avg_precision": 0.99883
+  },
+  "blocking_recall": {
+    "name_reachable_pct": 98.85,
+    "name_reachable_hits": [
+      1544,
+      1562
+    ],
+    "overall_pct": 94.12,
+    "overall_hits": [
+      1552,
+      1649
+    ]
+  },
+  "calibration": {
+    "brier": 0.00052,
+    "ece": 0.00027
+  },
+  "seed_stability": {
+    "f1_by_seed": {
+      "42": 0.9628,
+      "101": 0.9622,
+      "2026": 0.9628
+    },
+    "spread": 0.0006
+  },
+  "train_seconds": 55.59,
+  "library_versions": {
+    "polars": "2.2.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "rapidfuzz": "3.14.7",
+    "lightgbm": "4.7.0",
+    "scikit-learn": "1.9.1",
+    "unidecode": "1.4.0"
+  }
+}

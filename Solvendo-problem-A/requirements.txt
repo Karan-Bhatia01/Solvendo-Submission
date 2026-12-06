@@ -1,0 +1,7 @@
+polars==2.2.0
+numpy==2.5.5
+scipy==1.18.1
+rapidfuzz==3.14.7
+lightgbm==4.7.0
+scikit-learn==1.9.1
+unidecode==1.4.0
