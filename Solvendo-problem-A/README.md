@@ -28,7 +28,8 @@ Measured via 5-fold connected-component nested cross-validation across all `2,50
 
 ## Process
 
-![alt text](reconciler_pipeline_flowchart_1796560350648.jpg)
+<img width="1376" height="768" alt="reconciler_pipeline_flowchart_1796560350648" src="https://github.com/user-attachments/assets/228de4a9-48ae-4b0f-b432-1bb8d620615f" />
+
 
 ## Repository Layout
 ```text
